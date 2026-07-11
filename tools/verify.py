@@ -36,7 +36,7 @@ for _stream in (sys.stdout, sys.stderr):
         except Exception:
             pass
 
-DESIGN = Path(__file__).resolve().parent
+DESIGN = Path(__file__).resolve().parents[1]  # tools/verify.py -> repo root
 META = DESIGN / "_meta"
 TESTS = META / "design_rules" / "tests"
 

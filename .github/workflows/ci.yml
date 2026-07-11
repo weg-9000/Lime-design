@@ -24,7 +24,7 @@ jobs:
         run: python scripts/bump_version.py --check
 
       - name: Engine verify (unit tests + smoke + catalog + DoD)
-        run: python verify.py
+        run: python tools/verify.py
 
       - name: Rule catalog up to date
         run: python scripts/build_rule_catalog.py --check

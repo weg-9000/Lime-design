@@ -9,7 +9,7 @@ Validation is **fail-closed**: nothing ships past an accessibility BLOCK.
 - **Design document**: [`ENGINE.md`](docs/ENGINE.md) — architecture, the revamp
   parallel, an open-design benchmark
 - **Methodology**: [`METHODOLOGY.md`](docs/METHODOLOGY.md) (domain-agnostic P0–P5)
-- **Domain profile**: [`design.profile.yml`](design.profile.yml) — palette,
+- **Domain profile**: [`templates/design.profile.template.yml`](templates/design.profile.template.yml) — palette,
   theme, contrast, and path overrides
 - **Rule catalog**: [`_meta/design_rules/RULES.md`](_meta/design_rules/RULES.md)
   (auto-generated from `catalog.py`)
@@ -94,7 +94,7 @@ Or drive the engine CLIs directly (always `python -X utf8 …` on Windows —
 the engine prints Unicode that crashes cp949 consoles otherwise):
 
 ```bash
-python -X utf8 verify.py                                          # engine dogfooding gate
+python -X utf8 tools/verify.py                                          # engine dogfooding gate
 python -X utf8 scripts/gen_tokens.py --check                      # idempotency check
 python -X utf8 scripts/validate_design.py --tokens DESIGN/design-tokens.json
 python -X utf8 scripts/validate_design.py --tokens DESIGN/design-tokens.json --audit-table

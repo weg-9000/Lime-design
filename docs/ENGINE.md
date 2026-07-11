@@ -127,5 +127,5 @@ of `scaffold`.
 3. `python scripts/gen_tokens.py --src … --out …` -> `tokens.css`.
 4. `python scripts/validate_design.py --tokens …` -> DTCG, a11y, governance
    gates.
-5. Run `python verify.py` to confirm engine integrity, then vendor into the
+5. Run `python tools/verify.py` to confirm engine integrity, then vendor into the
    consumer surface.
