@@ -10,6 +10,12 @@ D-T03 (FIX):   primitive $description recommended (for collaboration/AI context)
 D-T04 (BLOCK): semantic reference {x} resolves to a primitive (integrity)
 D-T05 (BLOCK): layer discipline — semantic values must be primitive references (no direct hex)
 D-T06 (INFO):  primitives that are defined but not referenced by any semantic (unused)
+D-T07 (INFO):  $deprecated token present (emitted by the loader — base.normalize_tokens)
+D-T08 (FIX):   DTCG 2025.10 color value has no supported conversion (emitted by the loader)
+
+D-T07/D-T08 are raised at token-load time (base.normalize_tokens, DTCG 2025.10
+read-compatibility) rather than by a check function here; run() surfaces them
+via ctx.load_findings so callers only need to call dtcg_validate.run(ctx).
 
 References: METHODOLOGY §2-2/§2-3 · DESIGN §2 (2-layer DTCG)
 """
@@ -107,7 +113,7 @@ def _check_unused_primitive(ctx: TokenContext) -> list[Finding]:
 
 
 def run(ctx: TokenContext) -> list[Finding]:
-    out: list[Finding] = []
+    out: list[Finding] = list(ctx.load_findings)  # D-T07/D-T08 from the loader (base.normalize_tokens)
     out += _check_primitive(ctx)
     out += _check_semantic(ctx)
     out += _check_unused_primitive(ctx)

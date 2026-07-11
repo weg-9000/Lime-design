@@ -41,56 +41,58 @@ only what passes the WCAG fail-closed gate.
 - Principle: not a single line of engine `.py` code is touched in this
   phase (pure addition)
 
-## Phase B — Deterministic interop modules (engine extension, following rule conventions)
+## Phase B — Deterministic interop modules (DONE 2026-07-11)
 
 New modules follow the `_meta/design_rules/` conventions exactly (stdlib,
-profile-driven, the Finding contract, verify.py tests).
+profile-driven, the Finding contract, verify.py tests). Suite: 112 tests.
 
-1. `interop/design_md.py` — deterministic Google DESIGN.md <-> DTCG
-   conversion
-   - ingest: YAML front matter (colors/typography/rounded/spacing/
-     components, `{path.to.token}` references) -> the engine's SSoT shape.
-     Replaces `/ds-import`'s LLM-based mapping.
-   - render: DTCG -> DESIGN.md (8 sections + YAML) — the input Stitch
-     consumes for our tokens.
-   - Interop validation: a smoke comparison between `npx @google/design.md
-     lint` output (JSON) and our a11y audit.
-2. `interop/tokens_studio.py` — read support for the legacy `value/type`
-   format.
-3. Extend `dtcg_validate` — **DTCG 2025.10 read compatibility**: read
-   structured color objects (colorSpace/components/hex fallback) and
-   dimension objects (`{value,unit}`), normalizing them to internal
-   hex/strings. Continue supporting the older hex-string form. Recognize
-   `$deprecated`.
-4. `emit/llms_txt.py` — generate `llms.txt` from DESIGN.md and tokens (an
-   AI-agent-facing surface, following the Nuxt UI/Ant Design pattern).
-5. `scripts/build_claude_bundle.py` — make Step 2 of `/ds-push`
-   deterministic (a `styles.css` `@import` closure, guideline splitting, an
-   empty `_ds_bundle.js`).
-6. Fix verify.py's Windows cp949 crash — add the same UTF-8 stdout guard
-   the other CLIs use.
-7. `hooks/hooks.json` — PostToolUse (on editing
-   `DESIGN/design-tokens.json`) -> recommend `gen_tokens --check`;
-   SessionStart -> summarize gate status.
+- [x] `interop_design_md.py` + `scripts/design_md_convert.py` — deterministic
+      Google DESIGN.md <-> DTCG conversion (ingest with PyYAML-or-fallback
+      front-matter parsing, role-mapping proposals as INFO findings, honest
+      FIX/BLOCK findings for anything unconvertible; render emits the
+      canonical 8-section DESIGN.md). Wired into `/ds-import`.
+      Deferred sub-item: a smoke comparison against `npx @google/design.md
+      lint` output (needs node/network — CI follow-up).
+- [x] `interop_tokens_studio.py` + `scripts/import_tokens.py` — legacy
+      `value/type` read support (set flattening, light/dark reference
+      stripping, `$themes`/`$metadata` ignored with INFO findings).
+- [x] DTCG 2025.10 read compatibility in the token loader (`base.py`) —
+      structured color objects (srgb components -> hex, hex fallback) and
+      dimension objects normalized; old hex-string files byte-identical;
+      new rules `D-T07` ($deprecated, INFO) and `D-T08` (unconvertible
+      color, FIX); catalog now 18 rules.
+- [x] `emit_llms_txt.py` + `scripts/gen_llms_txt.py` — llms.txt generation
+      (Nuxt UI/Ant Design pattern) with `--check` for CI. Wired into `/ds-doc`.
+- [x] `emit_claude_bundle.py` + `scripts/build_claude_bundle.py` —
+      fail-closed bundle builder (BLOCK on missing/stale tokens.css,
+      guideline splitting with 4k caps, exact-byte `styles.css`).
+      Wired into `/ds-push`.
+- [x] verify.py Windows cp949 crash fixed (UTF-8 stdout guard).
+- [x] `hooks/hooks.json` — SessionStart Hub status line; PostToolUse
+      staleness nudge on token-SSoT and tokens.css edits.
+- [x] `scripts/bump_version.py` (3-field sync + `--check`) and GitHub
+      Actions CI (verify, catalog check, hooks compile, starter-template
+      E2E, skill-frontmatter lint).
 
 ## Phase C — Expansion
 
-1. `/ds-tokens` (P1, effort high) — palette/semantic design assistance
-   (Opus) with an immediate gate.
-2. `/ds-doc` (P4) — fill in DESIGN.md section prose. Interactive
-   `/ds-tenant` and `/ds-adopt`.
-3. **MCP server exposure** — get-token/audit-contrast/list-components
-   (following the shadcn registry MCP model). A follow-up to ENGINE.md
-   §5's open-design benchmark.
-4. A Stitch round trip: `/ds-screens` — feed our DESIGN.md to Stitch to
-   generate screens (the `ui-gen` capability), then re-validate the
-   resulting HTML/CSS against the D-S01 surface gate.
-5. A React component preview path (a `@dsCard` card) — a Claude Design
-   bundle that includes components.
-6. Marketplace publication: rewrite the README in English, a
-   bump_version script, CI (verify.py).
-7. A DTCG Resolver Module (themes/modes) — once the preview draft
-   stabilizes, behind an experimental flag.
+- [x] `/ds-tokens` (P1, effort high) — palette/semantic design assistance
+      (Opus) with an immediate gate.
+- [x] `/ds-doc` (P4) — DESIGN.md prose + llms.txt regeneration; interactive
+      `/ds-tenant` and `/ds-adopt`.
+- [x] Marketplace packaging basics: English README, bump_version script, CI.
+- [ ] **MCP server exposure** — get-token/audit-contrast/list-components
+      (following the shadcn registry MCP model). A follow-up to ENGINE.md
+      §5's open-design benchmark.
+- [ ] A Stitch round trip: `/ds-screens` — feed our DESIGN.md to Stitch to
+      generate screens (the `ui-gen` capability), then re-validate the
+      resulting HTML/CSS against the D-S01 surface gate.
+- [ ] A React component preview path (a `@dsCard` card) — a Claude Design
+      bundle that includes components.
+- [ ] A DTCG Resolver Module (themes/modes) — once the preview draft
+      stabilizes, behind an experimental flag.
+- [ ] Marketplace publication itself (public repo, release tagging) — waits
+      for the user-provided repository address.
 
 ## Risks / open questions
 

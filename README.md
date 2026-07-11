@@ -60,6 +60,10 @@ engine CLIs resolve paths relative to it.
 | `/ds-gen` | Build `tokens.css` from the SSoT — deterministic, idempotent (`--check` for CI), supports tenant builds |
 | `/ds-gate` | Run the quality gate — DTCG structure, WCAG 2.2 AA contrast, governance, D-layer reference gate, surface adoption scan |
 | `/ds-push` | Publish to Claude Design via DesignSync, or build the bundle locally with `--local-only` |
+| `/ds-tokens` | Design or extend the palette and semantic layer — accessibility-first, every change gated before it lands |
+| `/ds-doc` | Maintain DESIGN.md — regenerate token tables from the SSoT, author Principles / Do & Don't / Voice & Tone |
+| `/ds-tenant` | Provision tenant brand overrides — primitives only, merged-token audit, fail-closed CSS generation |
+| `/ds-adopt` | Measure adoption in consumer code — hardcoded-color scan and token-use ratio with a prioritized fix list |
 
 ## Connectors
 

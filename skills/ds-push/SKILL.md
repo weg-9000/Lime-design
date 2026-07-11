@@ -35,21 +35,27 @@ Also run `/ds-gen --check` — never upload a stale `tokens.css`.
 
 ## Step 2 — Build the bundle → `dist/claude-design/`
 
+```bash
+python -X utf8 ${CLAUDE_PLUGIN_ROOT}/scripts/build_claude_bundle.py --hub . --out dist/claude-design --profile design.profile.yml
+```
+
+The builder is itself fail-closed: it BLOCKs (exit 2, nothing written) when
+`DESIGN/tokens.css` is missing or older than the SSoT. It produces:
+
 ```
 dist/claude-design/
 ├── styles.css          # root stylesheet: @import "./tokens/tokens.css";
-│                       #   + @import "./fonts/fonts.css"; if fonts are bundled
-├── tokens/tokens.css   # copy of DESIGN/tokens.css
+├── tokens/tokens.css   # verbatim copy of DESIGN/tokens.css
 ├── _ds_bundle.js       # empty-bodied bundle (tokens-only shape)
 └── guidelines/         # DESIGN.md split into per-topic .md files
-    ├── tokens.md       #   (from DESIGN.md's Tokens + Accessibility sections)
+    ├── tokens.md       #   (Tokens + Accessibility sections)
     └── principles.md   #   (Principles, Do/Don't, Voice & Tone)
 ```
 
 - `styles.css` matters: rendered designs receive **only its transitive @import
   closure** — a token file not imported there is invisible to the design agent.
-- `guidelines/*.md`: keep each file concrete and short (the design agent's
-  context window for conventions is limited — aim well under ~4k chars per file).
+- Review the builder's findings: unmatched DESIGN.md sections (INFO) and 4k-char
+  truncations (FIX) are reported, not silently dropped.
 - Do not fabricate `_ds_manifest.json`, adherence configs, or version files —
   the app regenerates those server-side.
 

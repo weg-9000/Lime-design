@@ -49,8 +49,10 @@ def test_no_phantom_catalog_entries():
     assert not phantom, f"phantom catalog entries (not present in code): {phantom}"
 
 
-def test_catalog_count_is_16():
-    assert len(RULE_CATALOG) == 16, f"rule count changed: {len(RULE_CATALOG)} (update this number if intentional)"
+def test_catalog_count_is_18():
+    # Bumped 16 -> 18: D-T07 ($deprecated) / D-T08 (2025.10 color w/o hex fallback)
+    # added for DTCG 2025.10 read-compatibility (base.normalize_tokens).
+    assert len(RULE_CATALOG) == 18, f"rule count changed: {len(RULE_CATALOG)} (update this number if intentional)"
 
 
 def test_rules_md_in_sync():

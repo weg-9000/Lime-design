@@ -3,7 +3,7 @@
 > This file is generated from `catalog.py` by `build_rule_catalog.py`.
 > Do not edit it directly. Change rules in `catalog.py`, then re-run this script.
 
-**16 rules total.** Severity -> exit: BLOCK=2, FIX=1, INFO=0.
+**18 rules total.** Severity -> exit: BLOCK=2, FIX=1, INFO=0.
 
 ## DTCG validation (token JSON)
 
@@ -15,6 +15,8 @@
 | **D-T04** | BLOCK | Reference {x} integrity (resolves to primitive) | METHODOLOGY §2-2 reference type |
 | **D-T05** | BLOCK | Layer discipline (semantic→primitive, no direct hex) | METHODOLOGY §2-2 3-layer model |
 | **D-T06** | INFO | Unused primitive count | DESIGN §2 single source of truth |
+| **D-T07** | INFO | $deprecated token present | DTCG 2025.10 $deprecated |
+| **D-T08** | FIX | 2025.10 color value has no supported conversion (non-sRGB without hex fallback) | DTCG 2025.10 color module |
 
 ## Accessibility — WCAG 2.2 AA (token JSON)
 

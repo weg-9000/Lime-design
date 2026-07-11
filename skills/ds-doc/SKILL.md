@@ -52,5 +52,14 @@ python -X utf8 ${CLAUDE_PLUGIN_ROOT}/scripts/validate_design.py --doc DESIGN/DES
 ```
 
 Fix any D-R01/R02/R03 findings (usually an example missing its whitelist
-keyword). Then remind the user: `/ds-push` re-publishes the guidelines to
-Claude Design.
+keyword).
+
+### 4 — Regenerate the agent-facing surface
+
+```bash
+python -X utf8 ${CLAUDE_PLUGIN_ROOT}/scripts/gen_llms_txt.py --tokens DESIGN/design-tokens.json --design-md DESIGN/DESIGN.md --out llms.txt --profile design.profile.yml
+```
+
+`llms.txt` is how coding agents outside this plugin discover the design system —
+keep it in lockstep with DESIGN.md. Then remind the user: `/ds-push`
+re-publishes the guidelines to Claude Design.

@@ -121,6 +121,127 @@ def load_tokens(path: str | Path) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+# ──────────────────────────────────────────────────────────────────────────
+# DTCG 2025.10 (W3C Design Tokens Format Module, stable) read-compatibility
+# ──────────────────────────────────────────────────────────────────────────
+#
+# The engine's internal shape (and every downstream rule/generator) expects
+# the legacy draft shapes: color $value as a hex string, dimension $value as
+# a CSS string ("12px"). DTCG 2025.10 allows richer object shapes for both.
+# normalize_tokens() folds 2025.10 object shapes down to that legacy shape at
+# load time so dtcg_validate / a11y_audit / token_gen never need to know the
+# difference. Already-legacy (string) values pass through untouched, so old
+# token files normalize to a byte-identical dict with zero findings.
+#
+# Loss-reporting, not silent: anything that can't be safely folded down
+# (e.g. a non-sRGB color with no `hex` fallback) is left as-is (which
+# naturally makes it inert to the rest of the engine — it no longer looks
+# like a hex string) and a Finding is emitted so the gap is visible instead
+# of guessed at.
+
+def _hex_from_srgb_components(components: Any) -> str | None:
+    """[r, g, b] (0..1 floats) in the 'srgb' color space -> '#RRGGBB'. None if
+    the shape doesn't hold (out of range / wrong arity)."""
+    if not isinstance(components, (list, tuple)) or len(components) < 3:
+        return None
+    try:
+        chans = [float(c) for c in components[:3]]
+    except (TypeError, ValueError):
+        return None
+    if any(c < 0 or c > 1 for c in chans):
+        return None
+    return "#" + "".join(f"{round(c * 255):02X}" for c in chans)
+
+
+def _is_color_2025_value(value: dict) -> bool:
+    return "colorSpace" in value or "hex" in value
+
+
+def _is_dimension_2025_value(value: dict) -> bool:
+    return "value" in value and "unit" in value
+
+
+def _normalize_color_2025(value: dict) -> tuple[Any, bool]:
+    """2025.10 color $value object -> ('#RRGGBB', True), or (value, False) if
+    unconvertible (kept verbatim; caller records a loss finding)."""
+    hexv = value.get("hex")
+    if isinstance(hexv, str) and hexv:
+        return hexv, True
+    if value.get("colorSpace") == "srgb":
+        computed = _hex_from_srgb_components(value.get("components"))
+        if computed is not None:
+            return computed, True
+    return value, False
+
+
+def normalize_tokens(tokens: dict) -> tuple[dict, list["Finding"]]:
+    """Normalize DTCG 2025.10 token value shapes into the engine's legacy
+    internal shape (hex color strings / CSS dimension strings).
+
+    Returns (normalized_tokens, findings). `findings` carries D-T07
+    ($deprecated present) and D-T08 (unconvertible 2025.10 color) entries —
+    both non-BLOCK, so a normalized-but-imperfect file still validates.
+    Operates on a deep copy; the input dict is never mutated.
+    """
+    import copy
+
+    out = copy.deepcopy(tokens)
+    findings: list[Finding] = []
+
+    def _walk(node: Any, path: str) -> None:
+        if isinstance(node, dict):
+            if "$value" in node:
+                dep = node.get("$deprecated")
+                if dep:
+                    reason = dep if isinstance(dep, str) else "deprecated"
+                    findings.append(Finding(
+                        id="D-T07", severity=Severity.INFO.value, line=None,
+                        found=f"{path}: $deprecated ({excerpt(str(reason), 100)})",
+                        rule_ref="DTCG 2025.10 $deprecated",
+                        fix_hint="Plan migration away from this token; see the $deprecated reason",
+                    ))
+                v = node["$value"]
+                if isinstance(v, dict):
+                    if _is_color_2025_value(v):
+                        newv, converted = _normalize_color_2025(v)
+                        if converted:
+                            node["$value"] = newv
+                        else:
+                            findings.append(Finding(
+                                id="D-T08", severity=Severity.FIX.value, line=None,
+                                found=f"{path}: color $value has no supported conversion "
+                                      f"(colorSpace={v.get('colorSpace')!r}, no hex fallback)",
+                                rule_ref="DTCG 2025.10 color module",
+                                fix_hint="Add a 'hex' fallback, or express it as colorSpace "
+                                         "\"srgb\" with 0-1 components",
+                            ))
+                    elif _is_dimension_2025_value(v):
+                        newv, converted = _normalize_dimension_2025(v)
+                        if converted:
+                            node["$value"] = newv
+            for k, cv in node.items():
+                if isinstance(k, str) and k.startswith("$"):
+                    continue
+                _walk(cv, f"{path}.{k}" if path else str(k))
+        elif isinstance(node, list):
+            for i, item in enumerate(node):
+                _walk(item, f"{path}[{i}]")
+
+    for top_key, top_val in out.items():
+        if top_key == "$meta":
+            continue
+        _walk(top_val, top_key)
+
+    return out, findings
+
+
+def _normalize_dimension_2025(value: dict) -> tuple[Any, bool]:
+    """2025.10 dimension $value object {"value": n, "unit": "px"} -> ('12px', True)."""
+    if "value" in value and "unit" in value:
+        return f"{value['value']}{value['unit']}", True
+    return value, False
+
+
 def merge_tokens(base: dict, override: dict) -> dict:
     """Deep-merge override onto base tokens — brand override (tenant instantiation).
 
@@ -226,15 +347,21 @@ class TokenContext:
     """Execution context for token-JSON-targeted rules (DTCG · a11y · governance)."""
     tokens: dict
     path: Path | None = None
+    # Findings raised while normalizing DTCG 2025.10 shapes down to the engine's
+    # legacy internal shape (D-T07 $deprecated / D-T08 unconvertible color).
+    # Empty for already-legacy token files. Surfaced by dtcg_validate.run().
+    load_findings: list["Finding"] = field(default_factory=list)
 
     @classmethod
     def from_path(cls, path: str | Path) -> "TokenContext":
         path = Path(path)
-        return cls(tokens=load_tokens(path), path=path)
+        tokens, findings = normalize_tokens(load_tokens(path))
+        return cls(tokens=tokens, path=path, load_findings=findings)
 
     @classmethod
     def from_dict(cls, tokens: dict) -> "TokenContext":
-        return cls(tokens=tokens, path=None)
+        tokens, findings = normalize_tokens(tokens)
+        return cls(tokens=tokens, path=None, load_findings=findings)
 
     @property
     def primitive(self) -> dict:

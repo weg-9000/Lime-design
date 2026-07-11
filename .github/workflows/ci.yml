@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install optional deps
+        run: pip install pyyaml
+
+      - name: Version fields in sync
+        run: python scripts/bump_version.py --check
+
+      - name: Engine verify (unit tests + smoke + catalog + DoD)
+        run: python verify.py
+
+      - name: Rule catalog up to date
+        run: python scripts/build_rule_catalog.py --check
+
+      - name: Hooks compile
+        run: python -m py_compile hooks/session_start.py hooks/on_token_edit.py
+
+      - name: Starter template E2E (init -> gen -> gate -> scaffold)
+        run: |
+          mkdir -p /tmp/ds-hub/DESIGN
+          cp templates/starter.tokens.json /tmp/ds-hub/DESIGN/design-tokens.json
+          cp templates/design.profile.template.yml /tmp/ds-hub/design.profile.yml
+          cd /tmp/ds-hub
+          python $GITHUB_WORKSPACE/scripts/gen_tokens.py --src DESIGN/design-tokens.json --out DESIGN/tokens.css --profile design.profile.yml
+          python $GITHUB_WORKSPACE/scripts/validate_design.py --tokens DESIGN/design-tokens.json --profile design.profile.yml
+          python $GITHUB_WORKSPACE/scripts/scaffold_design_md.py --tokens DESIGN/design-tokens.json --out DESIGN/DESIGN.md --profile design.profile.yml
+
+      - name: Skill frontmatter is valid YAML
+        run: |
+          python - <<'EOF'
+          import pathlib, sys, yaml
+          bad = []
+          for p in pathlib.Path("skills").glob("*/SKILL.md"):
+              text = p.read_text(encoding="utf-8")
+              if not text.startswith("---"):
+                  bad.append(f"{p}: missing frontmatter"); continue
+              try:
+                  fm = yaml.safe_load(text.split("---", 2)[1])
+                  for key in ("name", "description"):
+                      if key not in fm:
+                          bad.append(f"{p}: missing '{key}'")
+              except Exception as e:
+                  bad.append(f"{p}: {e}")
+          if bad:
+              print("\n".join(bad)); sys.exit(1)
+          print("all SKILL.md frontmatter valid")
+          EOF

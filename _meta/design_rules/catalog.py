@@ -24,6 +24,8 @@ RULE_CATALOG: dict[str, tuple[str, str, str]] = {
     "D-T04": ("BLOCK", "Reference {x} integrity (resolves to primitive)", "METHODOLOGY §2-2 reference type"),
     "D-T05": ("BLOCK", "Layer discipline (semantic→primitive, no direct hex)", "METHODOLOGY §2-2 3-layer model"),
     "D-T06": ("INFO",  "Unused primitive count", "DESIGN §2 single source of truth"),
+    "D-T07": ("INFO",  "$deprecated token present", "DTCG 2025.10 $deprecated"),
+    "D-T08": ("FIX",   "2025.10 color value has no supported conversion (non-sRGB without hex fallback)", "DTCG 2025.10 color module"),
     # ── Accessibility (WCAG 2.2 AA) ────────────────────────────────────
     "D-A01": ("BLOCK", "Text contrast ratio ≥ AA (4.5:1)", "DESIGN §5 / WCAG 2.2 AA"),
     "D-A02": ("FIX",   "Large/non-text contrast ratio ≥ 3:1", "DESIGN §5 / WCAG 2.2 AA"),

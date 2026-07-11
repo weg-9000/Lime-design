@@ -19,6 +19,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   zero findings) and an instance-profile template.
 - **Hooks** — SessionStart Hub status line; PostToolUse staleness nudge on
   token SSoT edits.
+- **Interop** — deterministic converters: Google DESIGN.md ⇄ DTCG
+  (`scripts/design_md_convert.py`), Tokens Studio legacy import and DTCG
+  2025.10 normalization (`scripts/import_tokens.py`), llms.txt generation
+  (`scripts/gen_llms_txt.py`), and a fail-closed Claude Design bundle builder
+  (`scripts/build_claude_bundle.py`).
+- **Rules** — `D-T07` ($deprecated token present, INFO) and `D-T08`
+  (DTCG 2025.10 color without a supported conversion, FIX); catalog now
+  18 rules.
+- **Tooling** — `scripts/bump_version.py` (3-field version sync + `--check`)
+  and GitHub Actions CI (engine verify, catalog drift, hooks compile,
+  starter-template E2E, skill-frontmatter lint).
 - **Engine** (inherited, internationalized to English) — DTCG token
   validation (D-T01…06), WCAG 2.2 AA contrast audit (D-A01…04), deterministic
   tokens.css generator with `--check` idempotency, DESIGN.md scaffolding,

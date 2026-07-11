@@ -1,0 +1,19 @@
+{
+  "$meta": { "name": "dtcg2025-dimension", "version": "0.1.0" },
+  "primitive": {
+    "ink":    { "$value": "#120F05", "$type": "color", "$description": "text" },
+    "paper":  { "$value": "#FBF9F5", "$type": "color", "$description": "background" },
+    "action": { "$value": "#BA3D04", "$type": "color", "$description": "CTA" },
+    "white":  { "$value": "#FFFFFF", "$type": "color", "$description": "surface" }
+  },
+  "semantic": {
+    "light": { "background": "{paper}", "foreground": "{ink}", "primary": "{action}", "primary-foreground": "{white}" },
+    "dark":  { "background": "{ink}", "foreground": "{paper}", "primary": "{action}", "primary-foreground": "{white}" }
+  },
+  "radius": { "DEFAULT": { "$value": { "value": 12, "unit": "px" }, "$type": "dimension" }, "sm": "0.5rem" },
+  "space": { "1": "0.25rem" },
+  "fs": { "base": "0.9375rem" },
+  "lh": { "normal": "1.55" },
+  "font": { "heading": "sans-serif", "ui": "sans-serif", "mono": "monospace" },
+  "shadow": { "soft": "0 1px 2px black" }
+}

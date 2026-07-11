@@ -36,34 +36,39 @@ Ask which source, or infer from what the user provided:
 
 Save the raw artifact to `imports/{date}-{source}/` before any transformation.
 
-## Mapping rules → DTCG (`DESIGN/design-tokens.json` shape)
+## Conversion — deterministic first, judgment second
 
-The engine's SSoT shape: `$meta` / `primitive` (DTCG objects: `$value` hex string,
-`$type: color`, `$description`) / `semantic.light` + `semantic.dark` (plain
-`"{primitive_name}"` reference strings) / `radius` / `space` / `fs` / `lh` /
-`font` / `shadow`.
+Run the engine's converters; never hand-map what they already handle. Both print
+findings one per line and use the standard exit codes (0/1/2/3).
 
-- **Colors** → `primitive` entries. Derive snake_case names from the source's own
-  names. Convert any CSS color to 6-digit hex (the engine consumes hex strings —
-  the structured DTCG-2025.10 color object is not yet supported; note this to the
-  user if the source uses oklch etc.).
-- **Semantic roles** → map source roles onto the standard semantic set
-  (`background/foreground/card/muted/border/ring/primary/accent/info/success/warning/danger`
-  + `*-foreground`). Where the source has no role (common in Stitch DESIGN.md,
-  which is primitive-heavy), propose a mapping and ask the user to confirm the
-  ambiguous ones — never guess silently on `primary` and `background`.
-- **`{path.to.token}` references** in DESIGN.md → flatten to the engine's
-  `{primitive_name}` form.
-- **Dark theme**: if the source has no dark palette, generate a proposal
-  (darkened surfaces, lightened accents) and mark it `$description: "proposed —
-  not from source"` so the user knows what to review.
-- **Tokens Studio**: `value`→`$value`, `type`→`$type`; shadow `x/y` →
-  `offsetX/offsetY` semantics are irrelevant here (shadows land in the `shadow`
-  group as CSS strings).
-- **Typography/spacing/radius** → `font` / `space` / `fs` / `radius` groups as
-  CSS value strings.
+**Google DESIGN.md:**
 
-Write the mapped result to `imports/{date}-{source}/mapped.tokens.json` first.
+```bash
+python -X utf8 ${CLAUDE_PLUGIN_ROOT}/scripts/design_md_convert.py --in imports/{date}-{source}/DESIGN.md --out imports/{date}-{source}/mapped.tokens.json --to tokens --profile design.profile.yml
+```
+
+**Tokens Studio legacy JSON or DTCG 2025.10 file** (auto-detected):
+
+```bash
+python -X utf8 ${CLAUDE_PLUGIN_ROOT}/scripts/import_tokens.py --in imports/{date}-{source}/tokens.json --out imports/{date}-{source}/mapped.tokens.json --format auto --profile design.profile.yml
+```
+
+**Figma variables** (from `get_variable_defs` or an export): no deterministic
+converter yet — map by hand into the SSoT shape (`primitive` DTCG objects with
+hex `$value`; `semantic.light`/`dark` as `"{primitive_name}"` reference strings)
+and note in `$meta.source` that it was a manual Figma mapping.
+
+Then apply judgment ONLY where the converter's findings ask for it:
+
+- **Proposed semantic mappings** (INFO finding listing role guesses like
+  `primary`/`background`): confirm each with the user — never accept `primary`
+  or `background` silently.
+- **Missing dark theme** (INFO finding, `semantic.dark` left empty): propose a
+  dark palette (darkened surfaces, lightened accents), each entry marked
+  `$description: "proposed — not from source"`.
+- **Unconvertible values** (FIX findings — oklch without hex fallback, unmapped
+  Tokens Studio types): show the user exactly what was skipped and ask for hex
+  replacements; never invent them.
 
 ## Gate before merge (mandatory)
 

@@ -1,0 +1,29 @@
+{
+  "global": {
+    "color": {
+      "ink":    { "value": "#120F05", "type": "color", "description": "text" },
+      "paper":  { "value": "#FBF9F5", "type": "color" },
+      "action": { "value": "#BA3D04", "type": "color" },
+      "white":  { "value": "#FFFFFF", "type": "color" }
+    },
+    "radius": {
+      "sm": { "value": "8px", "type": "borderRadius" }
+    },
+    "mystery": {
+      "value": "abc", "type": "custom-widget"
+    }
+  },
+  "light": {
+    "background":        { "value": "{global.color.paper}", "type": "color" },
+    "foreground":        { "value": "{global.color.ink}", "type": "color" },
+    "primary":           { "value": "{global.color.action}", "type": "color" },
+    "primary-foreground": { "value": "{global.color.white}", "type": "color" }
+  },
+  "dark": {
+    "background": { "value": "{global.color.ink}", "type": "color" },
+    "foreground": { "value": "{global.color.paper}", "type": "color" },
+    "accent":     { "value": "#112233", "type": "color" }
+  },
+  "$themes": [ { "id": "abc123", "name": "Default" } ],
+  "$metadata": { "tokenSetOrder": ["global", "light", "dark"] }
+}
