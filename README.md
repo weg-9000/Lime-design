@@ -6,14 +6,14 @@ scaffold `DESIGN.md` docs, and bridge to AI design tools — push your design
 system to Claude Design, or import themes from Google Stitch or Figma.
 Validation is **fail-closed**: nothing ships past an accessibility BLOCK.
 
-- **Design document**: [`ENGINE.md`](ENGINE.md) — architecture, the revamp
+- **Design document**: [`ENGINE.md`](docs/ENGINE.md) — architecture, the revamp
   parallel, an open-design benchmark
-- **Methodology**: [`METHODOLOGY.md`](METHODOLOGY.md) (domain-agnostic P0–P5)
+- **Methodology**: [`METHODOLOGY.md`](docs/METHODOLOGY.md) (domain-agnostic P0–P5)
 - **Domain profile**: [`design.profile.yml`](design.profile.yml) — palette,
   theme, contrast, and path overrides
 - **Rule catalog**: [`_meta/design_rules/RULES.md`](_meta/design_rules/RULES.md)
   (auto-generated from `catalog.py`)
-- **Connector protocol**: [`CONNECTORS.md`](CONNECTORS.md)
+- **Connector protocol**: [`CONNECTORS.md`](docs/CONNECTORS.md)
 
 ## Installation
 
@@ -77,7 +77,7 @@ every skill still working on local files when nothing is connected.
 | `ui-gen` | Prompt-to-UI generation and theme extraction | **Google Stitch** MCP |
 | `design-file` | Read variables/styles out of a design file | **Figma** Dev Mode MCP (`get_variable_defs`) |
 
-See [`CONNECTORS.md`](CONNECTORS.md) for the full detection order and
+See [`CONNECTORS.md`](docs/CONNECTORS.md) for the full detection order and
 graceful-degradation rules.
 
 ## Quick start
@@ -125,7 +125,7 @@ Every engine CLI shares one contract:
 | PM integration | `ref_gate` | Screen specs must reference tokens/components by name — never literal hex or px/rem values |
 | P5 — governance | `governance` | Enforces `$meta.version` semver, and measures token-adoption vs. hardcoded-value ratio |
 
-See [`METHODOLOGY.md`](METHODOLOGY.md) for the full P0–P5 methodology this
+See [`METHODOLOGY.md`](docs/METHODOLOGY.md) for the full P0–P5 methodology this
 engine encodes.
 
 ## Requirements

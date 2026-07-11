@@ -20,7 +20,7 @@ Bridge AI design tools INTO the token SSoT. External themes are treated as
 and only then (with the user's confirmation on the diff) replace or extend
 `DESIGN/design-tokens.json`.
 
-## Source detection (capability protocol — see CONNECTORS.md)
+## Source detection (capability protocol — see docs/CONNECTORS.md)
 
 Ask which source, or infer from what the user provided:
 

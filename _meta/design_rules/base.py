@@ -7,7 +7,7 @@ module (dtcg_validate/a11y_audit/ref_gate/governance) and the generator
 (token_gen) import this module.
 
 References:
-- METHODOLOGY.md §2 (P1 token 3-layer model · DTCG) · §5 (DESIGN.md) · §1 (P0 audit)
+- docs/METHODOLOGY.md §2 (P1 token 3-layer model · DTCG) · §5 (DESIGN.md) · §1 (P0 audit)
 - DESIGN/DESIGN.md §2 Tokens · §5 Accessibility (WCAG 2.2 AA)
 - WCAG 2.x relative luminance / contrast ratio
 """

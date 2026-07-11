@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Plugin layer** — Claude Code plugin manifest (`lime-design`), marketplace
   metadata, and nine skills: `/ds-init`, `/ds-import`, `/ds-tokens`, `/ds-gen`,
   `/ds-gate`, `/ds-doc`, `/ds-push`, `/ds-tenant`, `/ds-adopt`.
-- **Connector protocol** (`CONNECTORS.md`) — vendor-agnostic capability
+- **Connector protocol** (`docs/CONNECTORS.md`) — vendor-agnostic capability
   detection: `design-canvas` (Claude Design via DesignSync), `ui-gen`
   (Google Stitch MCP), `design-file` (Figma MCP); graceful local-only
   degradation when nothing is connected.
