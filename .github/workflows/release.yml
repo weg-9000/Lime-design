@@ -1,0 +1,44 @@
+name: Release
+
+# Push a version tag to cut a release:
+#   python scripts/bump_version.py minor    # bumps the 3 version fields
+#   git commit -am "release: vX.Y.Z"
+#   git tag vX.Y.Z && git push origin main --tags
+# This workflow then verifies the tag matches plugin.json and creates a
+# GitHub Release whose notes are auto-generated from merged PRs
+# (categorised per .github/release.yml).
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tag must match plugin.json version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          FILE="$(python -c "import json;print(json.load(open('.claude-plugin/plugin.json'))['version'])")"
+          if [ "$TAG" != "$FILE" ]; then
+            echo "::error::tag v$TAG does not match plugin.json version $FILE"
+            exit 1
+          fi
+          python scripts/bump_version.py --check
+
+      - name: Create GitHub Release with generated notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"

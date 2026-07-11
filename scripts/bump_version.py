@@ -93,7 +93,11 @@ def main() -> int:
     _save(MARKETPLACE_JSON, market)
 
     print(f"{current} -> {new} (3 fields synced)")
-    print("Remember to add a CHANGELOG.md entry for this release.")
+    print("Next — commit, then tag to trigger the release workflow:")
+    print(f"  git commit -am \"release: v{new}\"")
+    print(f"  git tag v{new} && git push origin HEAD --tags")
+    print("The Release workflow will publish a GitHub Release with notes")
+    print("auto-generated from the merged PRs (see .github/release.yml).")
     return 0
 
 

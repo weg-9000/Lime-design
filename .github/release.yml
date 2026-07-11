@@ -1,0 +1,21 @@
+# Configures GitHub's automatically-generated release notes.
+# Notes are grouped by the labels on the PRs merged since the previous tag,
+# so the release quality depends on labelling PRs (feat / fix / docs / chore ...).
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+    authors:
+      - dependabot
+  categories:
+    - title: ✨ Features
+      labels: [feature, enhancement, feat]
+    - title: 🐛 Fixes
+      labels: [fix, bug, bugfix]
+    - title: 📝 Documentation
+      labels: [documentation, docs]
+    - title: 🧹 Maintenance
+      labels: [chore, ci, refactor, test, dependencies]
+    - title: Other changes
+      labels:
+        - "*"

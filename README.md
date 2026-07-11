@@ -137,3 +137,23 @@ The engine itself is **pure standard library** (PyYAML is optional, used
 only for reading `design.profile.yml` if present) and its scripts perform
 **zero network I/O** — every external call goes through a model tool call
 (MCP/DesignSync), which carries its own auth and permission prompts.
+
+## Versioning & releases
+
+This project follows [SemVer](https://semver.org). There is no in-repo
+changelog — the change history lives on the
+[**Releases page**](https://github.com/weg-9000/Lime-design/releases), with
+notes generated automatically from the pull requests merged into each version.
+
+To cut a release:
+
+```bash
+python scripts/bump_version.py minor        # syncs the 3 version fields
+git commit -am "release: vX.Y.Z"
+git tag vX.Y.Z && git push origin HEAD --tags
+```
+
+The tag push triggers `.github/workflows/release.yml`, which verifies the tag
+matches `plugin.json` and publishes a GitHub Release. Label your PRs
+(`feat` / `fix` / `docs` / `chore`) so the generated notes group cleanly
+(see `.github/release.yml`).
