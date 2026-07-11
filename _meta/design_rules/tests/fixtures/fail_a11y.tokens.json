@@ -1,0 +1,17 @@
+{
+  "$meta": { "name": "lowcontrast", "version": "0.1.0" },
+  "primitive": {
+    "paper":   { "$value": "#FBF9F5", "$type": "color", "$description": "배경" },
+    "faint":   { "$value": "#CFC7B3", "$type": "color", "$description": "옅은 텍스트(명암 미달)" },
+    "caramel": { "$value": "#DD9645", "$type": "color", "$description": "카라멜 — 배경 전용(텍스트 금지)" },
+    "ink":     { "$value": "#120F05", "$type": "color", "$description": "텍스트" }
+  },
+  "semantic": {
+    "light": {
+      "background": "{paper}", "foreground": "{faint}",
+      "muted-foreground": "{faint}", "primary": "{caramel}",
+      "primary-foreground": "{caramel}"
+    },
+    "dark": { "background": "{ink}", "foreground": "{paper}" }
+  }
+}

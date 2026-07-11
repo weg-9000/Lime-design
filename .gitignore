@@ -1,0 +1,12 @@
+# generated / runtime
+reports/
+eval.design.*.json
+eval.design.*.md
+__pycache__/
+*.pyc
+.venv/
+venv/
+# secrets
+.env
+.env.local
+*.key

@@ -1,0 +1,19 @@
+{
+  "name": "orange-ds",
+  "version": "0.1.0",
+  "description": "Design-system engine plugin — DTCG token SSoT, WCAG contrast audit, tokens.css build, DESIGN.md docs, and bridges to AI design tools (Claude Design, Google Stitch, Figma).",
+  "author": {
+    "name": "Orange PM Team"
+  },
+  "repository": "https://github.com/weg-9000/orange-ds",
+  "homepage": "https://github.com/weg-9000/orange-ds",
+  "license": "MIT",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "dtcg",
+    "wcag",
+    "claude-design",
+    "orange"
+  ]
+}

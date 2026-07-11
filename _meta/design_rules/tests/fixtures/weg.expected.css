@@ -1,0 +1,85 @@
+/* AUTO-GENERATED — design-tokens.json → gen_tokens.py. 수기 수정 금지.
+   SSoT: weg-9000-docs/DESIGN · mode: light-first · 색: HSL 채널. */
+:root {
+  /* 색 (시맨틱, 라이트) — primitive 참조 해소 */
+  --background: 40 43% 97%; /* #FBF9F5  ← {off_white} */
+  --foreground: 46 57% 5%; /* #120F05  ← {charcoal_olive} */
+  --card: 0 0% 100%; /* #FFFFFF  ← {surface_white} */
+  --card-foreground: 46 57% 5%; /* #120F05  ← {charcoal_olive} */
+  --muted: 41 35% 91%; /* #F0EBE0  ← {sand_50} */
+  --muted-foreground: 46 13% 39%; /* #706A56  ← {sandgray_700} */
+  --border: 40 30% 86%; /* #E7E0D2  ← {hairline} */
+  --input: 40 30% 86%; /* #E7E0D2  ← {hairline} */
+  --ring: 19 96% 37%; /* #BA3D04  ← {pure_orange} */
+  --primary: 19 96% 37%; /* #BA3D04  ← {pure_orange} */
+  --primary-foreground: 40 43% 97%; /* #FBF9F5  ← {off_white} */
+  --primary-soft: 32 69% 57%; /* #DD9645  ← {caramel_orange} */
+  --accent: 35 51% 74%; /* #DEC199  ← {sand_beige} */
+  --accent-foreground: 46 57% 5%; /* #120F05  ← {charcoal_olive} */
+  --info: 218 25% 49%; /* #5F769D  ← {slate_blue} */
+  --info-strong: 218 28% 43%; /* #4F668D  ← {slate_text} */
+  --info-foreground: 0 0% 100%; /* #FFFFFF  ← {surface_white} */
+  --success: 73 30% 25%; /* #49512C  ← {olive_green} */
+  --success-foreground: 0 0% 100%; /* #FFFFFF  ← {surface_white} */
+  --warning: 32 69% 57%; /* #DD9645  ← {caramel_orange} */
+  --warning-foreground: 46 57% 5%; /* #120F05  ← {charcoal_olive} */
+  --danger: 0 63% 38%; /* #9E2524  ← {brick_red} */
+  --danger-foreground: 0 0% 100%; /* #FFFFFF  ← {surface_white} */
+
+  /* 형태 */
+  --radius: 0.75rem;
+  --radius-sm: 0.5rem;
+  --radius-lg: 1.5rem;
+  --radius-pill: 999px;
+
+  /* 간격 (고객 포털 기준 — 여유) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+
+  /* 타이포 */
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.9375rem;
+  --fs-lg: 1.0625rem;
+  --fs-xl: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  --lh-normal: 1.55;
+  --lh-prose: 1.7;
+  --font-heading: 'Satoshi', ui-sans-serif, system-ui, -apple-system, 'Noto Sans KR', sans-serif;
+  --font-ui: 'Satoshi', ui-sans-serif, system-ui, -apple-system, 'Noto Sans KR', sans-serif;
+  --font-mono: ui-monospace, 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* 깊이 */
+  --shadow-soft: 0 20px 40px -12px hsl(46 57% 5% / 0.06);
+  --shadow-float: 0 30px 60px -16px hsl(46 57% 5% / 0.10);
+}
+
+/* 다크 — 옵트인(라이트 우선). <html data-theme="dark"> 로 활성화. */
+[data-theme="dark"] {
+  --background: 46 57% 5%; /* #120F05  ← {charcoal_olive} */
+  --foreground: 43 41% 91%; /* #F2EDE0  ← {d_text} */
+  --card: 50 27% 9%; /* #1C1A10  ← {d_surface} */
+  --card-foreground: 43 41% 91%; /* #F2EDE0  ← {d_text} */
+  --muted: 49 31% 10%; /* #221F12  ← {d_muted} */
+  --muted-foreground: 44 15% 57%; /* #A39A82  ← {d_mutedfg} */
+  --border: 47 27% 13%; /* #2A2618  ← {d_border} */
+  --input: 47 27% 13%; /* #2A2618  ← {d_border} */
+  --ring: 33 73% 66%; /* #E8B06A  ← {d_caramel} */
+  --primary: 33 73% 66%; /* #E8B06A  ← {d_caramel} */
+  --primary-foreground: 46 57% 5%; /* #120F05  ← {charcoal_olive} */
+  --primary-soft: 33 73% 66%; /* #E8B06A  ← {d_caramel} */
+  --accent: 47 27% 13%; /* #2A2618  ← {d_border} */
+  --accent-foreground: 43 41% 91%; /* #F2EDE0  ← {d_text} */
+  --info: 217 37% 68%; /* #8FA6CC  ← {d_slate} */
+  --info-strong: 217 37% 68%; /* #8FA6CC  ← {d_slate} */
+  --info-foreground: 46 57% 5%; /* #120F05  ← {charcoal_olive} */
+  --success: 73 25% 47%; /* #8A975B  ← {d_olive} */
+  --success-foreground: 46 57% 5%; /* #120F05  ← {charcoal_olive} */
+  --warning: 33 73% 66%; /* #E8B06A  ← {d_caramel} */
+  --warning-foreground: 46 57% 5%; /* #120F05  ← {charcoal_olive} */
+  --danger: 3 55% 59%; /* #D0635E  ← {d_brick} */
+  --danger-foreground: 46 57% 5%; /* #120F05  ← {charcoal_olive} */
+}

@@ -1,0 +1,29 @@
+{
+  "$meta": { "name": "min", "version": "0.1.0", "theme_mode": "light-first" },
+  "primitive": {
+    "ink":    { "$value": "#120F05", "$type": "color", "$description": "텍스트" },
+    "paper":  { "$value": "#FBF9F5", "$type": "color", "$description": "배경" },
+    "action": { "$value": "#BA3D04", "$type": "color", "$description": "CTA" },
+    "white":  { "$value": "#FFFFFF", "$type": "color", "$description": "표면" }
+  },
+  "semantic": {
+    "light": {
+      "background": "{paper}", "foreground": "{ink}",
+      "primary": "{action}", "primary-foreground": "{white}"
+    },
+    "dark": {
+      "background": "{ink}", "foreground": "{paper}",
+      "primary": "{action}", "primary-foreground": "{white}"
+    }
+  },
+  "radius": { "DEFAULT": "0.75rem", "sm": "0.5rem" },
+  "space": { "1": "0.25rem", "4": "1rem" },
+  "fs": { "base": "0.9375rem" },
+  "lh": { "normal": "1.55" },
+  "font": {
+    "heading": "ui-sans-serif, system-ui, sans-serif",
+    "ui": "ui-sans-serif, system-ui, sans-serif",
+    "mono": "ui-monospace, monospace"
+  },
+  "shadow": { "soft": "0 20px 40px -12px hsl(46 57% 5% / 0.06)" }
+}

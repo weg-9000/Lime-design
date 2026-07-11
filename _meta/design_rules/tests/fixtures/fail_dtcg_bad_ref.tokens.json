@@ -1,0 +1,6 @@
+{
+  "$meta": { "name": "bad", "version": "0.1.0" },
+  "primitive": { "ink": { "$value": "#120F05", "$type": "color", "$description": "텍스트" } },
+  "semantic": { "light": { "foreground": "{nonexistent}", "primary": "#00FF00" },
+                "dark": { "foreground": "{ink}" } }
+}

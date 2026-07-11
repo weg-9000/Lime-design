@@ -1,0 +1,104 @@
+{
+  "$meta": {
+    "name": "weg-9000",
+    "ssot": "web_app/Design.md",
+    "note": "디자인 토큰 단일 출처(SSoT). 2계층(primitive→semantic, DTCG 참조형). tokens.css 는 gen_tokens.py 산출물(수기 수정 금지). viz 도 본 파일 채택해 단일화 지향.",
+    "layers": "primitive → semantic (component 계층은 P2 다음 단계)",
+    "theme_mode": "light-first",
+    "format": "hsl-channels",
+    "a11y": "WCAG 2.2 AA — 본문 명암비 ≥4.5:1 검증된 토큰만 텍스트로 사용"
+  },
+
+  "primitive": {
+    "charcoal_olive": { "$value": "#120F05", "$type": "color", "$description": "가장 어두운 올리브 — 텍스트(라이트)/배경(다크)" },
+    "pure_orange":    { "$value": "#BA3D04", "$type": "color", "$description": "번트 오렌지 — 액션/CTA (on-bg 5.3:1 AA✓)" },
+    "caramel_orange": { "$value": "#DD9645", "$type": "color", "$description": "카라멜 — 배경/칩 전용(텍스트 금지, 2.3:1)" },
+    "sand_beige":     { "$value": "#DEC199", "$type": "color", "$description": "샌드 — 태그/hover 배경" },
+    "olive_green":    { "$value": "#49512C", "$type": "color", "$description": "올리브 그린 — success (8.0:1 AA✓)" },
+    "slate_blue":     { "$value": "#5F769D", "$type": "color", "$description": "슬레이트 — info 비텍스트(스피너/보더/large, 4.4:1)" },
+    "slate_text":     { "$value": "#4F668D", "$type": "color", "$description": "슬레이트 darken — info 텍스트용(5.5:1 AA✓)" },
+    "brick_red":      { "$value": "#9E2524", "$type": "color", "$description": "브릭 레드 — danger (7.3:1 AA✓)" },
+    "off_white":      { "$value": "#FBF9F5", "$type": "color", "$description": "warm off-white — 배경(라이트)" },
+    "surface_white":  { "$value": "#FFFFFF", "$type": "color", "$description": "표면(카드/모달)" },
+    "sand_50":        { "$value": "#F0EBE0", "$type": "color", "$description": "muted 면(샌드 틴트)" },
+    "hairline":       { "$value": "#E7E0D2", "$type": "color", "$description": "1px 보더(샌드 틴트)" },
+    "sandgray_700":   { "$value": "#706A56", "$type": "color", "$description": "보조 텍스트(샌드그레이, 5.1:1 AA✓)" },
+
+    "d_surface":   { "$value": "#1C1A10", "$type": "color", "$description": "다크 표면" },
+    "d_text":      { "$value": "#F2EDE0", "$type": "color", "$description": "다크 텍스트" },
+    "d_muted":     { "$value": "#221F12", "$type": "color", "$description": "다크 muted 면" },
+    "d_mutedfg":   { "$value": "#A39A82", "$type": "color", "$description": "다크 보조 텍스트(AA✓ on 다크 bg)" },
+    "d_border":    { "$value": "#2A2618", "$type": "color", "$description": "다크 보더" },
+    "d_caramel":   { "$value": "#E8B06A", "$type": "color", "$description": "다크 primary/warning(카라멜 라이튼)" },
+    "d_slate":     { "$value": "#8FA6CC", "$type": "color", "$description": "다크 info" },
+    "d_olive":     { "$value": "#8A975B", "$type": "color", "$description": "다크 success" },
+    "d_brick":     { "$value": "#D0635E", "$type": "color", "$description": "다크 danger" }
+  },
+
+  "semantic": {
+    "light": {
+      "background": "{off_white}",
+      "foreground": "{charcoal_olive}",
+      "card": "{surface_white}",
+      "card-foreground": "{charcoal_olive}",
+      "muted": "{sand_50}",
+      "muted-foreground": "{sandgray_700}",
+      "border": "{hairline}",
+      "input": "{hairline}",
+      "ring": "{pure_orange}",
+      "primary": "{pure_orange}",
+      "primary-foreground": "{off_white}",
+      "primary-soft": "{caramel_orange}",
+      "accent": "{sand_beige}",
+      "accent-foreground": "{charcoal_olive}",
+      "info": "{slate_blue}",
+      "info-strong": "{slate_text}",
+      "info-foreground": "{surface_white}",
+      "success": "{olive_green}",
+      "success-foreground": "{surface_white}",
+      "warning": "{caramel_orange}",
+      "warning-foreground": "{charcoal_olive}",
+      "danger": "{brick_red}",
+      "danger-foreground": "{surface_white}"
+    },
+    "dark": {
+      "background": "{charcoal_olive}",
+      "foreground": "{d_text}",
+      "card": "{d_surface}",
+      "card-foreground": "{d_text}",
+      "muted": "{d_muted}",
+      "muted-foreground": "{d_mutedfg}",
+      "border": "{d_border}",
+      "input": "{d_border}",
+      "ring": "{d_caramel}",
+      "primary": "{d_caramel}",
+      "primary-foreground": "{charcoal_olive}",
+      "primary-soft": "{d_caramel}",
+      "accent": "{d_border}",
+      "accent-foreground": "{d_text}",
+      "info": "{d_slate}",
+      "info-strong": "{d_slate}",
+      "info-foreground": "{charcoal_olive}",
+      "success": "{d_olive}",
+      "success-foreground": "{charcoal_olive}",
+      "warning": "{d_caramel}",
+      "warning-foreground": "{charcoal_olive}",
+      "danger": "{d_brick}",
+      "danger-foreground": "{charcoal_olive}"
+    }
+  },
+
+  "radius": { "DEFAULT": "0.75rem", "sm": "0.5rem", "lg": "1.5rem", "pill": "999px" },
+  "space": { "1": "0.25rem", "2": "0.5rem", "3": "0.75rem", "4": "1rem", "5": "1.5rem", "6": "2rem", "8": "3rem" },
+  "fs": { "sm": "0.8125rem", "base": "0.9375rem", "lg": "1.0625rem", "xl": "clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem)" },
+  "lh": { "normal": "1.55", "prose": "1.7" },
+  "font": {
+    "heading": "'Satoshi', ui-sans-serif, system-ui, -apple-system, 'Noto Sans KR', sans-serif",
+    "ui": "'Satoshi', ui-sans-serif, system-ui, -apple-system, 'Noto Sans KR', sans-serif",
+    "mono": "ui-monospace, 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace"
+  },
+  "shadow": {
+    "soft": "0 20px 40px -12px hsl(46 57% 5% / 0.06)",
+    "float": "0 30px 60px -16px hsl(46 57% 5% / 0.10)"
+  }
+}
