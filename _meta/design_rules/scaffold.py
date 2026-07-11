@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
-"""DESIGN.md 스캐폴딩 — 방법론 §5 표준 섹션 골격 생성.
+"""DESIGN.md scaffolding — generates the standard section skeleton per methodology §5.
 
-방법론 §5(DESIGN.md 작성 방법론)의 7섹션 표준 구조(Principles·Tokens·Components·
-Patterns·Accessibility·Do/Don't·Voice&Tone, +Governance)를 빈 골격으로 생성한다.
-토큰 JSON 이 주어지면 §Tokens·§Accessibility 표를 데이터에서 자동 채운다.
+Generates an empty skeleton of the methodology §5 (DESIGN.md authoring
+methodology) standard 7-section structure (Principles · Tokens · Components ·
+Patterns · Accessibility · Do/Don't · Voice & Tone, + Governance). When token
+JSON is provided, the §Tokens · §Accessibility tables are auto-filled from data.
 
-근거: METHODOLOGY §5 (DESIGN.md 표준 섹션·작성 원칙·템플릿)
+Reference: METHODOLOGY §5 (DESIGN.md standard sections · authoring principles · templates)
 """
 from __future__ import annotations
 
@@ -13,14 +14,14 @@ from .base import TokenContext, contrast_ratio, semantic_hex
 from .profile import get_profile
 
 STANDARD_SECTIONS = (
-    ("Principles", "디자인 원칙 3~5개 — 의사결정 기준."),
-    ("Tokens", "색·타이포·간격 토큰 표 — 값의 정의(명시적 값·이유)."),
-    ("Components", "컴포넌트 목록·용법 — 무엇을 언제 쓰나(Variant·Size·State·접근성)."),
-    ("Patterns", "조합 패턴·레이아웃 — 화면 구성 규칙."),
-    ("Accessibility", "명암비·키보드·aria 규칙 — WCAG 2.2 AA 준수 기준."),
-    ("Do / Don't", "권장·금지 사례 — 오용 방지(토큰 사용 vs 하드코딩)."),
-    ("Voice & Tone", "UX 라이팅 규칙 — 텍스트 일관성."),
-    ("Governance", "semver·기여·채택 지표 — 운영 모델."),
+    ("Principles", "3-5 design principles — decision-making criteria."),
+    ("Tokens", "Color/typography/spacing token table — definition of values (explicit values and rationale)."),
+    ("Components", "Component list and usage — what to use when (variant/size/state/accessibility)."),
+    ("Patterns", "Composition patterns and layout — screen composition rules."),
+    ("Accessibility", "Contrast/keyboard/aria rules — WCAG 2.2 AA compliance criteria."),
+    ("Do / Don't", "Recommended vs. forbidden examples — preventing misuse (tokens vs. hardcoding)."),
+    ("Voice & Tone", "UX writing rules — text consistency."),
+    ("Governance", "semver/contribution/adoption metrics — the operating model."),
 )
 
 
@@ -33,13 +34,13 @@ def _tokens_table(ctx: TokenContext) -> list[str]:
     L = ["| Token | Value(primitive) | Usage |", "|---|---|---|"]
     for name, value in sem.items():
         hexv = semantic_hex(ctx.tokens, "light", name, p) or "?"
-        L.append(f"| `--{name}` | {value} ({hexv}) | _용도 서술_ |")
+        L.append(f"| `--{name}` | {value} ({hexv}) | _Describe usage_ |")
     return L
 
 
 def _a11y_table(ctx: TokenContext) -> list[str]:
     p = get_profile()
-    L = ["| 텍스트 토큰 | 명암비(on bg) | 판정 |", "|---|---|---|"]
+    L = ["| Text token | Contrast (on bg) | Verdict |", "|---|---|---|"]
     for pair in p.a11y_pairs:
         fg_name, bg_name, role = pair[0], pair[1], pair[2]
         fg = semantic_hex(ctx.tokens, "light", fg_name, p)
@@ -49,16 +50,16 @@ def _a11y_table(ctx: TokenContext) -> list[str]:
         ratio = round(contrast_ratio(fg, bg), p.a11y_round)
         thr = {"text": p.a11y_text_min, "large": p.a11y_large_min,
                "nontext": p.a11y_nontext_min}.get(role, p.a11y_text_min)
-        verdict = "✓" if ratio >= thr else f"✗ ({role} 전용)"
+        verdict = "✓" if ratio >= thr else f"✗ ({role} only)"
         L.append(f"| {fg_name} on {bg_name} | {ratio} | {verdict} |")
     return L
 
 
 def scaffold(ctx: TokenContext | None = None, title: str = "Design System") -> str:
-    """DESIGN.md 골격 문자열 생성. ctx 제공 시 Tokens·Accessibility 표 자동 채움."""
+    """Generate the DESIGN.md skeleton string. If ctx is given, auto-fill the Tokens/Accessibility tables."""
     L: list[str] = [f"# {title} (DESIGN.md)", ""]
-    L.append("> 사람과 AI(LLM)가 함께 읽는 디자인 SSoT. 방법론 §5 표준 섹션 구조.")
-    L.append("> 토큰 정본은 `design-tokens.json`, `tokens.css` 는 생성물(`gen_tokens.py`).")
+    L.append("> Design SSoT read by both humans and AI (LLMs). Standard section structure per methodology §5.")
+    L.append("> The token source of truth is `design-tokens.json`; `tokens.css` is a generated artifact (`gen_tokens.py`).")
     L.append("")
     for i, (name, hint) in enumerate(STANDARD_SECTIONS, 1):
         L.append(f"## {i}. {name}")
@@ -71,14 +72,14 @@ def scaffold(ctx: TokenContext | None = None, title: str = "Design System") -> s
         elif name == "Accessibility" and ctx is not None:
             L += _a11y_table(ctx)
             L.append("")
-            L.append("- 본문 ≥4.5:1, large(≥18.66px bold/24px) ≥3:1. 포커스 표시 필수.")
-            L.append("- 상태는 색만으로 전달 금지(아이콘/텍스트 병행).")
+            L.append("- Body text ≥4.5:1, large (≥18.66px bold/24px) ≥3:1. Focus indicators required.")
+            L.append("- Do not convey state by color alone (pair with icon/text).")
             L.append("")
         elif name == "Principles":
-            L += ["1. 명료함 우선 — 장식보다 정보 전달.",
-                  "2. 일관성 — 같은 문제엔 같은 해법(토큰만, 하드코딩 금지).",
-                  "3. 접근성 기본값 — WCAG 2.2 AA.", ""]
+            L += ["1. Clarity first — prioritize conveying information over decoration.",
+                  "2. Consistency — the same solution for the same problem (tokens only, no hardcoding).",
+                  "3. Accessibility by default — WCAG 2.2 AA.", ""]
         elif name == "Do / Don't":
-            L += ["- ✅ 토큰 사용: `hsl(var(--primary))` / `var(--space-4)`",
-                  "- ❌ 하드코딩: `#BA3D04` / `16px`", ""]
+            L += ["- ✅ Use tokens: `hsl(var(--primary))` / `var(--space-4)`",
+                  "- ❌ Hardcoded: `#BA3D04` / `16px`", ""]
     return "\n".join(L).rstrip() + "\n"

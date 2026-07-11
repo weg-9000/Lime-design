@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
-"""거버넌스 룰 + 헬퍼 (D-G01) — 토큰 JSON $meta / 채택 지표.
+"""Governance rules + helpers (D-G01) — target: token JSON $meta / adoption metrics.
 
-방법론 P5(거버넌스·운영) §6: semver·변경로그·채택 측정. 토큰 SSoT 의 버전 규율을
-가볍게 강제(D-G01)하고, 표면(web_app·viz) 채택 지표(하드코딩 vs 토큰 사용률)를
-산출하는 헬퍼를 제공한다.
+Methodology P5 (governance/operations) §6: semver, changelog, adoption
+measurement. Lightly enforces semver discipline on the token SSoT (D-G01),
+and provides helpers to compute surface (CONSUMER: web_app · viz) adoption
+metrics (hardcoded vs. token usage rate).
 
-D-G01 (FIX): $meta.version 이 semver(X.Y.Z) 표기
+D-G01 (FIX): $meta.version is in semver (X.Y.Z) notation
 
-근거: METHODOLOGY §6 거버넌스 / DESIGN §8 (경량 거버넌스·채택지표)
+References: METHODOLOGY §6 governance / DESIGN §8 (lightweight governance · adoption metrics)
 """
 from __future__ import annotations
 
@@ -25,19 +26,19 @@ def is_semver(s: str) -> bool:
 
 
 def bump_semver(version: str, level: str = "patch") -> str:
-    """semver 증가. level ∈ {major, minor, patch}."""
+    """Bump a semver string. level in {major, minor, patch}."""
     core = version.split("-")[0].split("+")[0]
     try:
         major, minor, patch = (int(x) for x in core.split("."))
     except ValueError:
-        raise ValueError(f"semver 아님: {version!r}")
+        raise ValueError(f"not semver: {version!r}")
     if level == "major":
         return f"{major + 1}.0.0"
     if level == "minor":
         return f"{major}.{minor + 1}.0"
     if level == "patch":
         return f"{major}.{minor}.{patch + 1}"
-    raise ValueError(f"level 무효: {level!r} (major|minor|patch)")
+    raise ValueError(f"invalid level: {level!r} (major|minor|patch)")
 
 
 def run(ctx: TokenContext) -> list[Finding]:
@@ -47,30 +48,31 @@ def run(ctx: TokenContext) -> list[Finding]:
     if ver is None:
         return [Finding(
             id="D-G01", severity=Severity.FIX.value, line=None,
-            found=f"$meta.{p.semver_meta_key} 없음",
+            found=f"$meta.{p.semver_meta_key} missing",
             rule_ref="METHODOLOGY §6 / DESIGN §8",
-            fix_hint=f'design-tokens.json $meta 에 "{p.semver_meta_key}": "0.1.0" 추가')]
+            fix_hint=f'Add "{p.semver_meta_key}": "0.1.0" to design-tokens.json $meta')]
     if not is_semver(str(ver)):
         return [Finding(
             id="D-G01", severity=Severity.FIX.value, line=None,
-            found=f"$meta.{p.semver_meta_key} semver 아님: {ver!r}",
+            found=f"$meta.{p.semver_meta_key} is not semver: {ver!r}",
             rule_ref="METHODOLOGY §6 / DESIGN §8",
-            fix_hint="semver(X.Y.Z) 표기로")]
+            fix_hint="Use semver (X.Y.Z) notation")]
     return []
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# 채택 지표 (헬퍼 — CLI governance 서브커맨드에서 사용)
+# Adoption metrics (helper — used by the CLI governance subcommand)
 # ──────────────────────────────────────────────────────────────────────────
 
 def surface_findings(surface_dir: str | Path,
                      exts: tuple[str, ...] = (".tsx", ".ts", ".jsx", ".js", ".css", ".scss")) -> list[Finding]:
-    """표면(CONSUMER) 코드 채택 게이트 (D-S01) — 하드코딩 색(hex) 검출.
+    """Surface (CONSUMER) code adoption gate (D-S01) — detects hardcoded (hex) colors.
 
-    ref_gate(D계층 .md 화면설계서)·a11y_audit(토큰 JSON)의 **소비측 보완**이다. 표면
-    코드(web_app 등)가 토큰 대신 색을 직접 박는지(`#RRGGBB`) 검사한다. border `1px`
-    같은 사이즈 리터럴은 CSS 에서 정당하므로 보지 않는다(색만 게이트 — ref_gate 의
-    CSS 오검출 회피). vendored `tokens.css`·node_modules 제외.
+    A **consumer-side complement** to ref_gate (D-layer .md screen design docs) and
+    a11y_audit (token JSON). Checks whether surface code (web_app etc.) hardcodes
+    colors (`#RRGGBB`) instead of using tokens. Size literals like a `1px` border are
+    legitimate in CSS, so this rule only gates colors (avoiding ref_gate's CSS false
+    positives). Vendored `tokens.css` and node_modules are excluded.
     """
     p = get_profile()
     root = Path(surface_dir)
@@ -90,25 +92,25 @@ def surface_findings(surface_dir: str | Path,
         in_block = False
         for i, line in enumerate(text.splitlines()):
             s = line.strip()
-            if s.startswith("/*") or s.startswith("//"):  # 주석 라인 스킵
+            if s.startswith("/*") or s.startswith("//"):  # skip comment lines
                 continue
             m = hex_re.search(line)
             if m:
                 out.append(Finding(
                     id="D-S01", severity=Severity.FIX.value, line=i,
                     found=f"{fp.name}: {excerpt(line)}",
-                    rule_ref="DESIGN §6 Do/Don't / §8 채택지표",
-                    fix_hint=f"하드코딩 색({m.group(0)}) 대신 토큰 — hsl(var(--primary)) 등"))
+                    rule_ref="DESIGN §6 Do/Don't / §8 adoption metrics",
+                    fix_hint=f"Use a token instead of the hardcoded color ({m.group(0)}) — e.g. hsl(var(--primary))"))
     return out
 
 
 def adoption_metrics(surface_dir: str | Path,
                      exts: tuple[str, ...] = (".tsx", ".ts", ".jsx", ".js", ".css", ".scss")) -> dict:
-    """표면 디렉토리를 스캔해 토큰 사용 vs 하드코딩 비율을 산출.
+    """Scan a surface directory and compute the token-usage vs. hardcoded-value ratio.
 
-    - token_uses: `var(--x)` / `hsl(var(--x)` 출현
-    - hardcoded: hex 색·px/rem 리터럴(코드 외 컨텍스트 근사)
-    반환: {files, token_uses, hardcoded_color, hardcoded_size, adoption_ratio}
+    - token_uses: occurrences of `var(--x)` / `hsl(var(--x)`
+    - hardcoded: hex colors · px/rem literals (an approximation outside real code context)
+    Returns: {files, token_uses, hardcoded_color, hardcoded_size, adoption_ratio}
     """
     p = get_profile()
     root = Path(surface_dir)

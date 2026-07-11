@@ -1,10 +1,10 @@
 ---
 doc_id: weg.d.screen-2200
-doc_type: 화면설계서
+doc_type: screen-design-doc
 ---
 
-# 화면 2200. 대시보드
+# Screen 2200. Dashboard
 
-제목 색은 #BA3D04 으로 한다.
-카드 패딩은 16px, 모서리는 12px.
-경고 메시지는 빨간색으로 표시한다.
+The title color is #BA3D04.
+Card padding is 16px, corner radius is 12px.
+Warning messages are shown in red.

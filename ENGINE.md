@@ -1,102 +1,131 @@
-# weg-9000-design 엔진 — 설계서
+# lime-design engine — design document
 
-> **weg-9000-design = 데이터(특정 팔레트)가 아니라 "디자인 시스템마다 인스턴스화하는
-> 재사용 엔진"이다.** weg-9000-revamp 가 정책 도메인마다 fork 되는 검증 엔진이듯,
-> 본 엔진은 디자인 시스템(테마·표면·브랜드)마다 인스턴스화된다. 첫 인스턴스는
-> **weg 어시 테마**(데이터: `weg-9000-docs/DESIGN/`).
+> **lime-design is not data (a specific palette) — it is a reusable engine
+> instantiated per design system.** Just as the sibling revamp engine is
+> forked per policy domain, this engine is instantiated per design system
+> (theme, surface, brand). The first instance was **the original theme**,
+> whose data lived in a sibling docs repo.
 
 ---
 
-## 1. 아키텍처 — 엔진·데이터·소비의 3분할
+## 1. Architecture — the three-way split of engine, data, and consumer
 
-revamp(검증 엔진) ↔ re/docs(정책 데이터) ↔ pm(실행) 구도와 **동형**이다.
+This mirrors the revamp (validation engine) <-> docs (policy data) <-> pm
+(execution) shape.
 
-| 역할 | 무엇 | 어디 | 비고 |
+| Role | What | Where | Notes |
 |---|---|---|---|
-| **ENGINE (방법론 툴링)** | 토큰 생성기·DTCG 검증·a11y 감사·DESIGN.md 스캐폴딩·D계층 참조 게이트·거버넌스 | **`weg-9000-design`** (본 레포) | 도메인 무관. 데이터 미보유 |
-| **DATA (디자인 시스템)** | 토큰 JSON·`tokens.css`·`DESIGN.md`·팔레트(인스턴스) | **`weg-9000-docs/DESIGN/`** | weg 인스턴스. 엔진이 읽음 |
-| **CONSUMER (표면)** | 생성된 `tokens.css` + 컴포넌트 | `web_app`·`viz` | `tokens.css` vendoring |
+| **ENGINE (methodology tooling)** | Token generator, DTCG validation, a11y audit, DESIGN.md scaffolding, D-layer reference gate, governance | **`lime-design`** (this repo) | Domain-agnostic. Holds no data |
+| **DATA (design system)** | Token JSON, `tokens.css`, `DESIGN.md`, palette (instance) | A **Design Hub** workspace (e.g. `DESIGN/`) | The engine reads it |
+| **CONSUMER (surface)** | The generated `tokens.css` plus components | Apps vendoring `tokens.css` | `tokens.css` vendoring |
 
-- **엔진은 데이터를 보유하지 않는다.** CLI 는 `--src/--tokens/--doc`(기본: 프로파일의
-  sibling docs 경로)로 데이터를 가리킨다. `design.profile.yml` 의 `data_*_relpath`.
-- **도메인 의존 값은 전부 프로파일.** 팔레트·테마·명암비 페어/임계·참조 패턴·박제
-  명암비 앵커·경로 — 코드(.py)가 아니라 `DesignProfile`(profile.py) ← `design.profile.yml`.
+- **The engine holds no data.** Its CLIs point at data via
+  `--src`/`--tokens`/`--doc` (default: the profile's sibling docs path), set
+  in `design.profile.yml`'s `data_*_relpath`.
+- **All domain-dependent values live in the profile.** Palette, theme,
+  contrast pairs/thresholds, reference patterns, frozen contrast anchors,
+  paths — none of these live in code (`.py`); they all come from
+  `DesignProfile` (`profile.py`) <- `design.profile.yml`.
 
-## 2. gen_tokens.py 이전 (docs → 엔진)
+## 2. Migrating gen_tokens.py (docs -> engine)
 
-방법론 툴링은 본래 `weg-9000-docs/DESIGN/gen_tokens.py` 에 데이터와 임시 동거했다.
-본 엔진이 그 변환 로직을 **정본으로 이전**한다(`_meta/design_rules/token_gen.py`).
+The methodology tooling originally lived alongside the data itself, as
+`gen_tokens.py` inside the docs repo. This engine migrates that transform
+logic to its canonical home (`_meta/design_rules/token_gen.py`).
 
-- **데이터는 docs 에 잔류** — `design-tokens.json`(SSoT)·`tokens.css`(산출물).
-- docs 측 `gen_tokens.py` 는 엔진 정본으로 위임하는 얇은 shim 으로 전환(데이터 레포는
-  엔진을 sibling 으로 발견; 부재 시 셋업 안내).
-- **DoD: 바이트 동일.** 엔진 생성기는 기존 `docs/DESIGN/tokens.css` 를 **바이트 단위로
-  재현**한다. 프로파일 기본값(생성기명 라벨·SSoT 라벨·HSL 산식)이 weg 인스턴스에 맞춰져
-  있어 회귀를 `test_token_gen.py`(frozen fixture) + `verify.py`(sibling 교차검증)가 강제.
-- **멀티출력 = Abstract Factory.** `token_gen.RENDERERS`(형식 키 → concrete 렌더러)가
-  방법론 P3 §4-2(Web CSS·iOS Swift·Android XML·RN JS)의 출력 추상화를 담당한다. 현재
-  CSS 단일, 새 플랫폼은 렌더러 함수 1개 등록으로 확장(룰/검증 코드 불변).
+- **The data stays in docs** — `design-tokens.json` (SSoT) and `tokens.css`
+  (the build artifact).
+- The docs-side `gen_tokens.py` becomes a thin shim delegating to the
+  engine's canonical implementation (the data repo discovers the engine as a
+  sibling; if absent, it points the user to setup instructions).
+- **DoD: byte-identical.** The engine's generator **byte-for-byte
+  reproduces** the existing `docs/DESIGN/tokens.css`. The profile defaults
+  (generator-name label, SSoT label, HSL formula) are tuned to the first
+  instance, and regressions are caught by `test_token_gen.py` (a frozen
+  fixture) plus `verify.py` (sibling cross-check).
+- **Multi-output = Abstract Factory.** `token_gen.RENDERERS` (a format-key ->
+  concrete-renderer map) implements the output abstraction described in
+  methodology P3 §4-2 (Web CSS, iOS Swift, Android XML, RN JS). Only CSS
+  exists today; a new platform is added by registering one renderer function
+  (the rule/validation code never changes).
 
-## 3. 룰 군 (D-*) — 결정론 게이트
+## 3. Rule families (D-*) — deterministic gates
 
-`catalog.py`(SSoT) → `RULES.md`(자동 생성) → `test_catalog_sync.py`(드리프트 차단).
-심각도→exit: BLOCK=2, FIX=1, INFO=0 (revamp 와 동일 계약).
+`catalog.py` (SSoT) -> `RULES.md` (auto-generated) -> `test_catalog_sync.py`
+(blocks drift). Severity -> exit: BLOCK=2, FIX=1, INFO=0 (the same contract
+as revamp).
 
-| 군 | 룰 | 대상 | 방법론 근거 |
+| Family | Rules | Target | Methodology basis |
 |---|---|---|---|
-| **DTCG** | D-T01~T06 | 토큰 JSON | P1 §2-2/§2-3 (계층·DTCG) |
-| **접근성** | D-A01~A04 | 토큰 JSON | P0/P1 접근성 · WCAG 2.2 AA |
-| **거버넌스** | D-G01 | 토큰 $meta | P5 §6 (semver) |
-| **D계층 참조 게이트** | D-R01~R04 | 화면설계서 MD | §4·§10 (PM 연계) |
+| **DTCG** | D-T01~T06 | Token JSON | P1 §2-2/§2-3 (layering, DTCG) |
+| **Accessibility** | D-A01~A04 | Token JSON | P0/P1 accessibility, WCAG 2.2 AA |
+| **Governance** | D-G01 | Token `$meta` | P5 §6 (semver) |
+| **D-layer reference gate** | D-R01~R04 | Screen-spec markdown | §4/§10 (PM integration) |
 
-핵심 룰:
-- **D-T05 계층 규율** — semantic 값은 primitive 참조여야(직접 hex 금지). DTCG 2계층 규율.
-- **D-A03 텍스트 금지색** — caramel 처럼 `$description` 에 "텍스트 금지/배경 전용" 표기된
-  primitive 가 `*-foreground`(전경)으로 새면 BLOCK.
-- **D-A04 명암비 회귀 앵커** — 수작업 검증값(muted #706A56=5.1·info-strong #4F668D=5.5·
-  caramel=2.3 등)을 **박제**해 산식 회귀를 감시. 데이터 무관 고정 hex.
-- **D-R01/02 직기재 금지** — revamp S1-C02(수치 직기재 금지)와 동형. 화면설계서가 색
-  (#hex)·사이즈(px/rem)를 직접 적지 않고 DS 토큰·컴포넌트를 이름으로 참조하는지 검사.
-  코드펜스·Don't 예시(❌·하드코딩 키워드) 줄은 스킵.
+Key rules:
+- **D-T05 layering discipline** — semantic values must reference primitives
+  (raw hex is forbidden). The DTCG two-layer discipline.
+- **D-A03 text-forbidden colors** — a primitive whose `$description` marks it
+  "not for text / surface-only" (e.g. an amber tone) must BLOCK if it leaks
+  into a `*-foreground` role.
+- **D-A04 contrast-regression anchors** — manually verified values (e.g. a
+  muted gray at 5.1, an info-strong blue at 5.5, an amber at 2.3) are
+  **frozen** to catch formula regressions. These are fixed hex values,
+  independent of the active data.
+- **D-R01/02 no literal values** — mirrors the sibling revamp engine's
+  "no literal numeric values" rule. Checks that screen specs reference DS
+  tokens/components by name rather than writing colors (`#hex`) or sizes
+  (px/rem) directly. Code fences and "Don't" examples (marked with a "✗" or
+  a "hardcoded" keyword) are skipped.
 
-## 4. revamp 감사 교훈 계승
+## 4. Lessons inherited from the revamp audit
 
-revamp 가 이전 세대에서 수리한 결함을 본 엔진은 **처음부터** 방지한다.
+This engine prevents **from the start** the defects that the previous-
+generation revamp engine had to repair after the fact.
 
-| revamp 교훈 | weg-9000-design 적용 |
+| Lesson from revamp | Applied in lime-design |
 |---|---|
-| prefix 하드코딩 → 영구 skip 버그 | 도메인 값 전부 `DesignProfile` 단일 출처(팔레트·페어·경로) |
-| 룰 카탈로그 13↔16 드리프트 | `catalog.py` SSoT + `build_rule_catalog.py` 자동 생성 + `test_catalog_sync.py` |
-| pytest 하드 의존(PyPI 차단 환경) | stdlib `verify.py` 게이트(+ pytest 호환) |
-| 안전룰 prefix 스니핑 | 텍스트 금지색은 `$description` 마커 + 프로파일 명시(스니핑 아님) |
+| Hardcoded prefixes -> a permanent skip bug | Every domain value comes from a single `DesignProfile` source (palette, pairs, paths) |
+| Rule catalog drifted 13 vs 16 | `catalog.py` SSoT + auto-generated `build_rule_catalog.py` + `test_catalog_sync.py` |
+| A hard pytest dependency (PyPI-blocked environment) | stdlib `verify.py` gate (pytest-compatible too) |
+| Safety rules sniffed prefixes | Text-forbidden colors use a `$description` marker plus explicit profile entries (not sniffing) |
 
-## 5. 벤치마크 — nexu-io/open-design 대비
+## 5. Benchmark — against nexu-io/open-design
 
-오픈소스 디자인 시스템 엔진 [`nexu-io/open-design`](https://github.com/nexu-io/open-design)
-(Apache-2.0, local-first Claude Design 대안; 142+ 디자인 시스템·259+ Skills, stdio MCP)을
-분석해 본 엔진의 위치를 정리한다.
+We analyzed the open-source design-system engine
+[`nexu-io/open-design`](https://github.com/nexu-io/open-design) (Apache-2.0,
+a local-first Claude Design alternative; 142+ design systems, 259+ skills,
+stdio MCP) to place this engine's position.
 
-| 축 | open-design | weg-9000-design |
+| Axis | open-design | lime-design |
 |---|---|---|
-| 디자인 시스템 표현 | `design-systems/<brand>/DESIGN.md` 단일 MD(9섹션), **컴파일 없음** | DTCG **토큰 JSON(SSoT) → 컴파일 → tokens.css**(2계층 참조형) + DESIGN.md |
-| 토큰 파이프라인 | "No theme JSON" — 생성 시 에이전트가 MD 파싱 | 결정론 생성기(`--check` 멱등·바이트 동일·멀티출력 대비) |
-| 접근성 | 5차원 self-critique(디자인 의견) — **WCAG/명암비 게이트 없음** | **자동 WCAG 명암비 감사 + 박제 회귀 앵커**(D-A01~A04) |
-| 검증 모델 | artifact lint + self-critique(생성물 품질) | **결정론 룰 게이트**(DTCG 계층·참조 무결성·D계층 직기재 금지) |
-| 재사용 | 브랜드 = 데이터 폴더, 에이전트가 읽음 | **엔진/데이터 분리** + `design.profile.yml` 로 도메인 인스턴스화 |
-| 노출 | read-only stdio MCP(`od get-file …`) | CLI + JSON 리포트(`eval.design.*.json`) — CI 게이트 지향 |
+| Design-system representation | A single `design-systems/<brand>/DESIGN.md` file (9 sections), **no compilation** | DTCG **token JSON (SSoT) -> compile -> tokens.css** (two-layer references) plus DESIGN.md |
+| Token pipeline | "No theme JSON" — the agent parses the MD at generation time | A deterministic generator (`--check` idempotent, byte-identical, ready for multi-output) |
+| Accessibility | Five-dimension self-critique (a design opinion) — **no WCAG/contrast gate** | **Automated WCAG contrast audit plus frozen regression anchors** (D-A01~A04) |
+| Validation model | Artifact lint plus self-critique (output quality) | **Deterministic rule gates** (DTCG layering, reference integrity, D-layer no-literal-values) |
+| Reuse | Brand = a data folder the agent reads | **Engine/data separation** plus `design.profile.yml` for domain instantiation |
+| Exposure | Read-only stdio MCP (`od get-file …`) | CLI plus JSON reports (`eval.design.*.json`) — built for CI gating |
 
-**차별점**: open-design 은 *생성 다양성*(다수 브랜드·다수 출력물)에 강하고 검증은
-의견 기반이다. 본 엔진은 *검증 엄밀성*(컴파일 가능한 토큰 SSoT·WCAG 자동 감사·계층
-규율·D계층 참조 게이트)에 강하다. 두 접근은 상보적이다 — open-design 의 `DESIGN.md`
-9섹션 스키마는 향후 `scaffold` 의 추가 프로파일(섹션 매핑)로 수용할 수 있다.
+**Differentiation**: open-design is strong at *generation diversity* (many
+brands, many outputs) with opinion-based validation. This engine is strong
+at *validation rigor* (a compilable token SSoT, automated WCAG auditing,
+layering discipline, D-layer reference gating). The two approaches are
+complementary — open-design's 9-section `DESIGN.md` schema could be adopted
+as an additional `scaffold` profile (a section mapping) down the road.
 
-**채택 후보**(향후): ① open-design 식 MCP `get-file`/`search` 노출로 PM 에이전트가 토큰을
-구조화 API 로 읽기 ② 멀티 브랜드 프로파일 레지스트리 ③ `scaffold` 의 9섹션 변형.
+**Candidates for adoption** (future): (1) open-design-style MCP
+`get-file`/`search` exposure so a PM agent can read tokens through a
+structured API; (2) a multi-brand profile registry; (3) a 9-section variant
+of `scaffold`.
 
-## 6. 인스턴스화 (새 디자인 시스템)
+## 6. Instantiation (a new design system)
 
-1. `design.profile.yml` 복사·수정 — 팔레트 계층 이름·테마·a11y 페어/앵커·경로.
-2. 데이터 레포에 `design-tokens.json` 작성(또는 `scaffold` 로 DESIGN.md 골격 생성).
-3. `python scripts/gen_tokens.py --src … --out …` → `tokens.css`.
-4. `python scripts/validate_design.py --tokens …` → DTCG·a11y·거버넌스 게이트.
-5. `python verify.py` 로 엔진 무결성 확인 후 표면에 vendoring.
+1. Copy and edit `design.profile.yml` — palette layer names, theme,
+   a11y pairs/thresholds/anchors, paths.
+2. Author `design-tokens.json` in the data repo (or use `scaffold` to
+   generate a DESIGN.md skeleton).
+3. `python scripts/gen_tokens.py --src … --out …` -> `tokens.css`.
+4. `python scripts/validate_design.py --tokens …` -> DTCG, a11y, governance
+   gates.
+5. Run `python verify.py` to confirm engine integrity, then vendor into the
+   consumer surface.

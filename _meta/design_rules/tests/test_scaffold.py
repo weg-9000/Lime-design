@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""DESIGN.md 스캐폴딩 테스트 (방법론 §5 7섹션)."""
+"""DESIGN.md scaffolding tests (methodology §5, 7 sections)."""
 from __future__ import annotations
 
 import sys
@@ -18,17 +18,17 @@ FIXTURES = Path(__file__).parent / "fixtures"
 def test_scaffold_has_all_standard_sections():
     md = scaffold(None, title="Test DS")
     for _, (name, _hint) in enumerate(STANDARD_SECTIONS):
-        assert f". {name}" in md, f"누락 섹션: {name}"
+        assert f". {name}" in md, f"missing section: {name}"
     assert md.startswith("# Test DS")
 
 
 def test_scaffold_fills_tokens_table_from_data():
     ctx = TokenContext.from_path(FIXTURES / "weg.tokens.json")
     md = scaffold(ctx, title="weg")
-    # semantic 토큰이 표에 들어가야
+    # semantic tokens should appear in the table
     assert "`--primary`" in md
     assert "`--muted-foreground`" in md
-    # accessibility 표에 비율 수치
+    # accessibility table should show the ratio figure
     assert "18.2" in md
 
 

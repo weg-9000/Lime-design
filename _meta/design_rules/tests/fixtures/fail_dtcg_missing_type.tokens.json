@@ -1,8 +1,8 @@
 {
   "$meta": { "name": "bad", "version": "0.1.0" },
   "primitive": {
-    "ink":   { "$value": "#120F05", "$description": "타입 없음" },
-    "paper": { "$value": "#FBF9F5", "$type": "color", "$description": "배경" }
+    "ink":   { "$value": "#120F05", "$description": "no type" },
+    "paper": { "$value": "#FBF9F5", "$type": "color", "$description": "background" }
   },
   "semantic": { "light": { "foreground": "{ink}", "background": "{paper}" },
                 "dark": { "foreground": "{paper}", "background": "{ink}" } }

@@ -1,22 +1,22 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "orange-ds",
-  "description": "Orange DS — a marketplace for design-system token SSoT and validation automation",
+  "name": "lime-design",
+  "description": "Lime Design — a marketplace for design-system token SSoT and validation automation",
   "owner": {
-    "name": "Orange PM Team"
+    "name": "Lime Design Team"
   },
   "plugins": [
     {
-      "name": "orange-ds",
+      "name": "lime-design",
       "description": "A Claude Code plugin for design-system work. Maintains a DTCG design-token SSoT, generates tokens.css deterministically, audits WCAG 2.2 AA contrast, scaffolds DESIGN.md docs, and bridges AI design tools: push your design system to Claude Design (claude.ai/design), import themes from Google Stitch DESIGN.md or Figma variables. Validation is fail-closed — nothing ships past an accessibility BLOCK. Must be run with the Design Hub directory set as the working directory.",
       "version": "0.1.0",
       "author": {
-        "name": "Orange PM Team"
+        "name": "Lime Design Team"
       },
       "source": "./",
       "readme": "./README.md",
       "category": "design",
-      "homepage": "https://github.com/weg-9000/orange-ds",
+      "homepage": "https://github.com/weg-9000/Lime-design",
       "requirements": {
         "workingDirectory": "Claude Code must be run from within the Design Hub directory. See README.md for details.",
         "initSkill": "/ds-init",

@@ -1,29 +1,32 @@
-# weg-9000-design 엔진 — 도메인 프로파일 (오버라이드)
+# lime-design engine — domain profile (override)
 #
-# 도메인 의존 값(토큰 렌더 라벨·DTCG 계층·접근성 페어/임계·D계층 참조 패턴·경로)의
-# **오버라이드 지점**이다. 여기에 적은 키만 코드 기본값(_meta/design_rules/profile.py
-# 의 DEFAULT_PROFILE)을 덮어쓴다. 비우면 기본값(= weg 어시 테마 인스턴스)으로 동작.
+# This is the **override point** for domain-dependent values (token render
+# labels, DTCG layers, accessibility pairs/thresholds, D-layer reference
+# patterns, paths). Only the keys set here override the code defaults
+# (DEFAULT_PROFILE in _meta/design_rules/profile.py). Leave it empty to use
+# the defaults (= the lime-design theme instance).
 #
-# 핵심: 새 디자인 시스템(다른 팔레트·테마·표면)은 **이 파일만** 고치면 된다 —
-# 룰 코드(.py)는 건드리지 않는다. (revamp.profile.yml ↔ revamp 와 동형)
-# 정규식은 문자열이며 라인 앵커(^)·대소문자 무시는 인라인 플래그 (?m)/(?i) 로.
+# The key idea: a new design system (different palette/theme/surfaces) only
+# needs to edit **this file** — the rule code (.py) is never touched.
+# (isomorphic with revamp.profile.yml <-> revamp)
+# Regexes are plain strings; use inline flags (?m)/(?i) for line anchors (^)/case-insensitivity.
 
-name: weg-9000
+name: lime-design
 
-# ── 토큰 생성기 라벨 (docs/DESIGN/tokens.css 바이트 동일 유지) ──────────────
+# ── Token generator labels (keep byte-identity with DESIGN/tokens.css) ─────
 # generator_label: gen_tokens.py
-# ssot_label: weg-9000-docs/DESIGN
+# ssot_label: DESIGN
 # theme_mode_default: light-first
 # dark_selector: '[data-theme="dark"]'
 
-# ── DTCG 검증 ──────────────────────────────────────────────────────────────
+# ── DTCG validation ──────────────────────────────────────────────────────────
 # dtcg_required_fields: ["$value", "$type"]
 # dtcg_valid_types: [color, dimension, fontFamily, fontWeight, duration, shadow, number]
 # primitive_layer: primitive
 # semantic_layer: semantic
 # semantic_themes: [light, dark]
 
-# ── 접근성 (WCAG 2.2 AA) ────────────────────────────────────────────────────
+# ── Accessibility (WCAG 2.2 AA) ──────────────────────────────────────────────
 # a11y_text_min: 4.5
 # a11y_large_min: 3.0
 # a11y_nontext_min: 3.0
@@ -31,15 +34,15 @@ name: weg-9000
 #   - [foreground, background, text]
 #   - [info, background, nontext]
 # text_forbidden_primitives: [caramel_orange]
-# contrast_anchors:                 # [라벨, fg_hex, bg_hex, expected] — 박제 검증값
+# contrast_anchors:                 # [label, fg_hex, bg_hex, expected] — frozen verified values
 #   - [muted-foreground, "#706A56", "#FBF9F5", 5.1]
 
-# ── D계층 참조 게이트 ───────────────────────────────────────────────────────
+# ── D-layer reference gate ───────────────────────────────────────────────────
 # refgate_hex_pattern: "#[0-9a-fA-F]{3,8}\\b"
 # refgate_size_pattern: "(?<![\\w.])\\d{1,4}(?:\\.\\d+)?(px|rem|em)\\b"
-# refgate_whitelist_keywords: ["❌", "Don't", "금지", "하드코딩", "예시", "참조"]
+# refgate_whitelist_keywords: ["❌", "Don't", "forbidden", "hardcoded", "example", "reference"]
 
-# ── 경로 (데이터는 엔진이 아니라 weg-9000-docs/DESIGN 에 잔류) ───────────────
-# data_tokens_relpath: ../weg-9000-docs/DESIGN/design-tokens.json
-# data_css_relpath: ../weg-9000-docs/DESIGN/tokens.css
-# data_design_md_relpath: ../weg-9000-docs/DESIGN/DESIGN.md
+# ── Paths (data lives under DESIGN/, not in the engine) ──────────────────────
+# data_tokens_relpath: DESIGN/design-tokens.json
+# data_css_relpath: DESIGN/tokens.css
+# data_design_md_relpath: DESIGN/DESIGN.md

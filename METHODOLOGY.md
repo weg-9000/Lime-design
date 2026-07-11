@@ -1,102 +1,125 @@
-# 디자인 시스템 구축 방법론 (P0–P5) — 도메인 무관
+# Design system methodology (P0–P5) — domain-agnostic
 
-본 문서는 weg-9000-design 엔진이 인코딩하는 방법론 표준이다(특정 팔레트 무관).
-revamp 의 `METHODOLOGY.md`(정책, prefix 무관)와 동위. 각 단계 옆에 **엔진 도구 매핑**을
-명시한다.
+This document is the methodology that the lime-design engine encodes
+(independent of any specific palette). It is the counterpart to the sibling
+revamp engine's `METHODOLOGY.md` (policy, prefix-agnostic). Each phase is
+annotated with its **engine tool mapping**.
 
 ---
 
-## 0. 로드맵 (Phase Overview)
+## 0. Roadmap (phase overview)
 
-| Phase | 명칭 | 핵심 목표 | 산출물 | 엔진 도구 |
+| Phase | Name | Core goal | Deliverable | Engine tool |
 |---|---|---|---|---|
-| P0 | 준비·감사 | 현황 파악·범위 | UI 인벤토리·감사 | (a11y 감사 일부) |
-| P1 | 기반 설계 | Foundation·토큰 | 토큰 JSON·원칙 | `dtcg_validate` |
-| P2 | 컴포넌트 구축 | 재사용 컴포넌트 | 라이브러리·코드 | (소비 표면) |
-| P3 | 연동·자동화 | 디자인↔코드 | 토큰 파이프라인 | `token_gen` |
-| P4 | 문서화 | 사용 규칙 | DESIGN.md | `scaffold` |
-| P5 | 거버넌스·운영 | 채택·유지·확장 | 거버넌스·지표 | `governance` |
-| — | PM 연계 | D계층 참조 정합 | 화면설계서 | `ref_gate` |
+| P0 | Preparation & audit | Assess current state and scope | UI inventory, audit | (part of the a11y audit) |
+| P1 | Foundation design | Foundation, tokens | Token JSON, principles | `dtcg_validate` |
+| P2 | Component construction | Reusable components | Library, code | (consumer surface) |
+| P3 | Integration & automation | Design <-> code | Token pipeline | `token_gen` |
+| P4 | Documentation | Usage rules | DESIGN.md | `scaffold` |
+| P5 | Governance & operations | Adoption, maintenance, scaling | Governance, metrics | `governance` |
+| — | PM integration | D-layer reference consistency | Screen specs | `ref_gate` |
 
 ---
 
-## 1. P0 — 준비·감사
+## 1. P0 — Preparation & audit
 
-기존 UI 인벤토리, 중복(버튼 N종·색 N개) 분석, 우선순위(빈도×영향), 범위(MVP 5~10개),
-이해관계자 합의, 기술 스택 결정. **감사 체크리스트**: 색·타이포·간격·컴포넌트·접근성.
+Inventory the existing UI, analyze duplication (N button variants, N colors),
+prioritize (frequency x impact), scope (an MVP of 5-10 components), align
+stakeholders, decide the tech stack. **Audit checklist**: color, typography,
+spacing, components, accessibility.
 
-- **엔진**: 접근성 감사(명암비)는 `a11y_audit` 가 자동화 — P0 의 "명암비·포커스 준수"
-  점검을 토큰 단계에서 결정론적으로 수행한다.
+- **Engine**: the accessibility audit (contrast) is automated by
+  `a11y_audit` — it performs P0's "verify contrast and focus compliance"
+  check deterministically, at the token stage.
 
-## 2. P1 — 기반 설계 (Foundation)
+## 2. P1 — Foundation design
 
-**Foundation**: Color·Typography·Spacing·Radius·Elevation·Icon·Motion·Grid.
+**Foundation**: Color, Typography, Spacing, Radius, Elevation, Icon, Motion,
+Grid.
 
-**토큰 계층** (기업=3계층, 소규모=2계층):
+**Token layers** (enterprises use 3 layers; smaller teams use 2):
 
-| 계층 | 역할 | 참조 |
+| Layer | Role | Reference |
 |---|---|---|
-| Primitive | 순수 값 | 실제 값 |
-| Semantic | 용도·의미 | Primitive 참조 |
-| Component | 컴포넌트 전용 | Semantic 참조 |
+| Primitive | Raw value | An actual value |
+| Semantic | Purpose/meaning | References a Primitive |
+| Component | Component-specific | References a Semantic |
 
-**DTCG 표준**: `$value`(값/참조) · `$type`(color·dimension·fontFamily…) · `$description`.
+**DTCG standard**: `$value` (value/reference), `$type` (color, dimension,
+fontFamily, …), `$description`.
 
-- **엔진**: `dtcg_validate` 가 $value/$type/$description·참조 무결성·**계층 규율**(semantic
-  은 primitive 참조여야, 직접 hex 금지)을 강제. weg 인스턴스는 2계층(primitive→semantic).
+- **Engine**: `dtcg_validate` enforces `$value`/`$type`/`$description`,
+  reference integrity, and **layering discipline** (a semantic value must
+  reference a primitive — raw hex is forbidden). The first instance uses two
+  layers (primitive -> semantic).
 
-## 3. P2 — 컴포넌트 구축 (Atomic)
+## 3. P2 — Component construction (Atomic)
 
-Atom→Molecule→Organism→Template→Page. 각 컴포넌트 필수 정의: Variant·Size·**State
-(default/hover/active/disabled/loading)**·Property·Slot·접근성(role·aria·키보드·명암비).
-구축 우선순위: ① Button·Input·Typography → ② Select·Checkbox·Radio → ③ Modal·Toast·
-Tooltip → ④ Table·Card·Tabs → ⑤ Nav·Layout.
+Atom -> Molecule -> Organism -> Template -> Page. Every component must
+define: Variant, Size, **State** (default/hover/active/disabled/loading),
+Property, Slot, and accessibility (role, aria, keyboard, contrast). Build
+priority: (1) Button, Input, Typography -> (2) Select, Checkbox, Radio ->
+(3) Modal, Toast, Tooltip -> (4) Table, Card, Tabs -> (5) Nav, Layout.
 
-- **엔진**: 본 엔진은 툴링만 보유 — 컴포넌트는 소비 표면(`web_app`·`viz`)에 구현. State
-  매핑(idle/loading/success/error)은 a11y 페어로 명암비 검증된 색만 사용.
+- **Engine**: this engine holds tooling only — components are implemented on
+  the consumer surface. State mappings (idle/loading/success/error) must use
+  only colors that have passed contrast validation via an a11y pair.
 
-## 4. P3 — 연동·자동화 (Design-to-Code)
+## 4. P3 — Integration & automation (design-to-code)
 
-토큰 파이프라인: 편집 → Git(SSoT JSON) → 변환(Style Dictionary 류) → CI 검증 → Storybook.
-출력 플랫폼: Web(CSS var)·iOS(Swift)·Android(XML)·RN(JS object).
+Token pipeline: edit -> Git (SSoT JSON) -> transform (Style Dictionary-like)
+-> CI validation -> Storybook. Output platforms: Web (CSS vars), iOS (Swift),
+Android (XML), RN (JS object).
 
-- **엔진**: `token_gen` 이 변환 단계. `design-tokens.json` → `tokens.css`(HSL 채널,
-  라이트 우선 + `[data-theme=dark]`), `--check` 멱등(CI 게이트). 멀티 출력은 `RENDERERS`
-  레지스트리로 확장(현재 CSS; iOS/Android/RN 추가 지점).
+- **Engine**: `token_gen` is the transform step. It turns
+  `design-tokens.json` into `tokens.css` (HSL channels, light-first plus
+  `[data-theme=dark]`), with `--check` idempotency (a CI gate). Multi-output
+  is extended via the `RENDERERS` registry (CSS today; iOS/Android/RN are
+  future extension points).
 
-## 5. P4 — DESIGN.md 작성
+## 5. P4 — Writing DESIGN.md
 
-코드 저장소 루트의 평문 MD — 사람과 AI(LLM)가 함께 읽는 단일 참조. **표준 7섹션**:
-Principles · Tokens · Components · Patterns · Accessibility · Do/Don't · Voice&Tone (+Governance).
+A plain-text MD file at the code repo root — a single reference read by both
+humans and AI (LLMs). **Standard 7 sections**: Principles, Tokens,
+Components, Patterns, Accessibility, Do/Don't, Voice & Tone (+Governance).
 
-작성 원칙: 명시적 값(색 이름❌→`#hex`/토큰✅)·이유 서술·예시 코드·금지 명시·기계 가독성.
+Writing principles: explicit values (a color name is a ✗, a `#hex` value or
+token is a ✓), state the rationale, include example code, spell out
+prohibitions, keep it machine-readable.
 
-- **엔진**: `scaffold` 가 표준 7섹션 골격을 생성하고, 토큰 JSON 이 주어지면 §Tokens·
-  §Accessibility 표를 데이터에서 자동 채운다.
+- **Engine**: `scaffold` generates the standard 7-section skeleton, and when
+  given a token JSON, auto-fills the §Tokens/§Accessibility tables from the
+  data.
 
-## 6. P5 — 거버넌스
+## 6. P5 — Governance
 
-모델: 중앙형(대기업)·연합형(중·대규모)·커뮤니티형(소규모). 운영 요소: 기여 모델·리뷰
-워크플로(RACI)·버전(semver·changelog·deprecation)·채택 측정(사용률·override 비율).
+Models: centralized (large enterprises), federated (mid-to-large scale),
+community (small scale). Operational elements: a contribution model, review
+workflow (RACI), versioning (semver, changelog, deprecation), adoption
+measurement (usage rate, override ratio).
 
-- **엔진**: `governance` 가 `$meta.version` semver(D-G01) 강제 + 채택 지표 헬퍼
-  (표면 스캔: 토큰 사용 vs 하드코딩 비율).
+- **Engine**: `governance` enforces `$meta.version` semver (D-G01) and
+  provides adoption-metric helpers (scanning a surface for token usage vs.
+  the hardcoded-value ratio).
 
-## 7. PM 연계 — D계층 참조 게이트
+## 7. PM integration — the D-layer reference gate
 
-"스펙은 D, 룩은 DS." D계층 화면설계서는 색/사이즈를 **직접 기재하지 않고** DS 토큰·
-컴포넌트를 *이름으로* 참조한다(시각 스펙 재기재 금지). revamp 의 SSoT 중복방지(C 가 B를
-재기재 않고 참조)와 동형.
+"Specs are D, look is DS." A D-layer screen spec must **not** write colors or
+sizes directly — it references DS tokens/components *by name* (never
+re-stating the visual spec). This mirrors the sibling revamp engine's
+SSoT anti-duplication rule (C references B rather than re-stating it).
 
-- **엔진**: `ref_gate` 가 hex(D-R01)·px/rem(D-R02) 직기재 금지, 색 이름 직기재(D-R03)
-  FIX 권고, 토큰/컴포넌트 참조 카운트(D-R04) 채택 신호. 코드펜스·Don't 예시는 스킵.
+- **Engine**: `ref_gate` forbids literal hex values (D-R01) and px/rem values
+  (D-R02), recommends a FIX for literal color names (D-R03), and counts
+  token/component references (D-R04) as an adoption signal. Code fences and
+  "Don't" examples are skipped.
 
-## 8. 단계 전환 기준 (Gate)
+## 8. Phase transition criteria (gates)
 
-| 전환 | 조건 |
+| Transition | Condition |
 |---|---|
-| P1→P2 | 토큰 계층·Foundation 확정 (DTCG 게이트 PASS) |
-| P2→P3 | 핵심 컴포넌트 5~10개 |
-| P3→P4 | 토큰 파이프라인 `--check` 멱등 |
-| P4→P5 | DESIGN.md 가동 |
-| 운영 | 채택률 안정·거버넌스 작동 (a11y 감사 PASS·하드코딩 0 지향) |
+| P1 -> P2 | Token layers and Foundation finalized (the DTCG gate PASSes) |
+| P2 -> P3 | 5-10 core components built |
+| P3 -> P4 | The token pipeline's `--check` is idempotent |
+| P4 -> P5 | DESIGN.md is live |
+| Operations | Adoption is stable, governance is functioning (the a11y audit PASSes, hardcoded values trend to zero) |

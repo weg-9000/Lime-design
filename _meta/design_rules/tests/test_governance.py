@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""거버넌스 룰·헬퍼 테스트 (D-G01·semver·채택지표)."""
+"""Governance rule/helper tests (D-G01 · semver · adoption metrics)."""
 from __future__ import annotations
 
 import sys
@@ -29,7 +29,7 @@ def test_bump_semver():
 
 
 def test_g01_missing_version_fix():
-    # weg.tokens.json $meta 에 version 없음 → D-G01 FIX
+    # weg.tokens.json $meta has no version -> D-G01 FIX
     ctx = TokenContext.from_path(FIXTURES / "weg.tokens.json")
     findings = gov.run(ctx)
     g01 = [f for f in findings if f.id == "D-G01"]
@@ -48,10 +48,10 @@ def test_surface_findings_flags_hardcoded_color():
     (d / "styles").mkdir()
     (d / "good.css").write_text(".a{color:hsl(var(--primary));border:1px solid hsl(var(--border));}\n", encoding="utf-8")
     (d / "bad.tsx").write_text("const s={color:'#BA3D04'}\n", encoding="utf-8")
-    (d / "styles" / "tokens.css").write_text(":root{--primary:19 96% 37%;}\n", encoding="utf-8")  # vendored → 제외
+    (d / "styles" / "tokens.css").write_text(":root{--primary:19 96% 37%;}\n", encoding="utf-8")  # vendored -> excluded
     findings = gov.surface_findings(d)
     ds01 = [f for f in findings if f.id == "D-S01"]
-    assert len(ds01) == 1, f"하드코딩 색 1건만 잡아야(border 1px·토큰·vendored 제외): {[f.found for f in findings]}"
+    assert len(ds01) == 1, f"should catch exactly 1 hardcoded color (border 1px/token/vendored excluded): {[f.found for f in findings]}"
     assert "#BA3D04" in ds01[0].fix_hint or "bad.tsx" in ds01[0].found
 
 

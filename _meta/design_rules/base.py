@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
-"""weg-9000-design 엔진 — 공통 기반.
+"""lime-design engine — shared foundation.
 
-Finding 데이터클래스, Severity enum, 색 변환·명암비 산식, 토큰 로더/참조 해소,
-TokenContext·DocContext. 모든 룰 모듈(dtcg_validate/a11y_audit/ref_gate/
-governance)과 생성기(token_gen)는 이 모듈을 임포트한다.
+The Finding dataclass, Severity enum, color conversion/contrast-ratio formulas,
+token loader/reference resolution, TokenContext, and DocContext. Every rule
+module (dtcg_validate/a11y_audit/ref_gate/governance) and the generator
+(token_gen) import this module.
 
-근거 문서:
-- METHODOLOGY.md §2 (P1 토큰 3계층·DTCG) · §5 (DESIGN.md) · §1(P0 감사)
-- weg-9000-docs/DESIGN/DESIGN.md §2 토큰 · §5 접근성(WCAG 2.2 AA)
+References:
+- METHODOLOGY.md §2 (P1 token 3-layer model · DTCG) · §5 (DESIGN.md) · §1 (P0 audit)
+- DESIGN/DESIGN.md §2 Tokens · §5 Accessibility (WCAG 2.2 AA)
 - WCAG 2.x relative luminance / contrast ratio
 """
 from __future__ import annotations
@@ -25,25 +26,25 @@ from typing import Any
 # ──────────────────────────────────────────────────────────────────────────
 
 class Severity(str, Enum):
-    """결정론 게이트 심각도 — exit code 매핑."""
-    BLOCK = "BLOCK"   # 진행 차단 (exit 2)
-    FIX = "FIX"       # 수정 권고 (exit 1)
-    INFO = "INFO"     # 정보성 (exit 0)
+    """Deterministic gate severity — maps to exit code."""
+    BLOCK = "BLOCK"   # blocks progress (exit 2)
+    FIX = "FIX"       # recommended fix (exit 1)
+    INFO = "INFO"     # informational (exit 0)
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# Finding 결과 스키마 (revamp 의 Check 와 동형)
+# Finding result schema (isomorphic with revamp's Check)
 # ──────────────────────────────────────────────────────────────────────────
 
 @dataclass
 class Finding:
-    """단일 룰 검출 결과."""
-    id: str                      # "D-T01" 등 (catalog 참조)
+    """A single rule violation result."""
+    id: str                      # e.g. "D-T01" (references the catalog)
     severity: str                # Severity.value
-    line: int | None             # 0-indexed 라인 번호. None=파일 전체/비라인
-    found: str                   # 위반 내용 발췌(최대 200자)
-    rule_ref: str                # "DESIGN.md §5" / "METHODOLOGY §2" 등
-    fix_hint: str = ""           # 권장 수정안
+    line: int | None             # 0-indexed line number. None = whole file / no line
+    found: str                   # excerpt of the violation (max 200 chars)
+    rule_ref: str                # e.g. "DESIGN.md §5" / "METHODOLOGY §2"
+    fix_hint: str = ""           # recommended fix
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -55,7 +56,7 @@ def excerpt(text: str, limit: int = 200) -> str:
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# 색 변환 — hex ↔ HSL (생성기와 바이트 동일을 위해 gen_tokens.py 산식 보존)
+# Color conversion — hex <-> HSL (preserves the gen_tokens.py formula for byte-identity with the generator)
 # ──────────────────────────────────────────────────────────────────────────
 
 def hex_to_rgb(value: str) -> tuple[int, int, int]:
@@ -66,7 +67,7 @@ def hex_to_rgb(value: str) -> tuple[int, int, int]:
 
 
 def hex_to_hsl(value: str) -> str:
-    """hex → 'H S% L%' CSS HSL 채널 문자열. (docs/gen_tokens.py 와 동일 산식)"""
+    """hex -> 'H S% L%' CSS HSL channel string. (same formula as docs/gen_tokens.py)"""
     h = value.lstrip("#")
     if len(h) == 3:
         h = "".join(c * 2 for c in h)
@@ -89,7 +90,7 @@ def hex_to_hsl(value: str) -> str:
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# 명암비 — WCAG 2.x relative luminance / contrast ratio
+# Contrast ratio — WCAG 2.x relative luminance / contrast ratio
 # ──────────────────────────────────────────────────────────────────────────
 
 def _linearize(channel: int) -> float:
@@ -103,14 +104,14 @@ def relative_luminance(hex_color: str) -> float:
 
 
 def contrast_ratio(fg: str, bg: str) -> float:
-    """두 hex 색의 WCAG 명암비 (1.0~21.0). 순서 무관."""
+    """WCAG contrast ratio (1.0~21.0) between two hex colors. Order-independent."""
     l1, l2 = relative_luminance(fg), relative_luminance(bg)
     hi, lo = max(l1, l2), min(l1, l2)
     return (hi + 0.05) / (lo + 0.05)
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# 토큰 로딩 / 참조 해소
+# Token loading / reference resolution
 # ──────────────────────────────────────────────────────────────────────────
 
 REF_RE = re.compile(r"^\{([^}]+)\}$")
@@ -121,15 +122,16 @@ def load_tokens(path: str | Path) -> dict:
 
 
 def merge_tokens(base: dict, override: dict) -> dict:
-    """base 토큰 위에 override 를 깊은 병합 — 브랜드 오버라이드(테넌트 인스턴스화).
+    """Deep-merge override onto base tokens — brand override (tenant instantiation).
 
-    테넌트는 보통 primitive(브랜드 색·폰트·radius)만 일부 덮어쓰고, semantic 구조·
-    스케일·a11y 규율은 공유 base 를 상속한다. override 의 리프 값이 우선하며, 명시하지
-    않은 키는 base 그대로다(deep-merge). semantic 이 primitive 를 이름으로 참조하므로
-    primitive 만 갈아끼워도 테마 전체가 리브랜딩된다.
+    A tenant usually overrides only a subset of primitives (brand color/font/radius),
+    while inheriting the semantic structure, scale, and a11y discipline from the shared
+    base. Override's leaf values take precedence; keys not specified stay as base
+    (deep-merge). Because semantic references primitive by name, swapping out just the
+    primitive rebrands the whole theme.
 
-    예) base.primitive.pure_orange 를 테넌트 브랜드색으로 override → semantic
-        primary={pure_orange} 가 자동으로 새 색을 가리킨다.
+    Example: overriding base.primitive.pure_orange with a tenant brand color makes
+    semantic primary={pure_orange} automatically resolve to the new color.
     """
     import copy
 
@@ -157,9 +159,9 @@ def ref_name(value: str) -> str | None:
 
 
 def resolve_primitive_hex(value: str, primitive: dict) -> str | None:
-    """semantic 값('{off_white}' 또는 직접 hex) → primitive hex 로 해소.
+    """Resolve a semantic value ('{off_white}' or a direct hex) to a primitive hex.
 
-    primitive 미존재/순환 시 None.
+    Returns None if the primitive is missing or there's a reference cycle.
     """
     seen: set[str] = set()
     cur = value
@@ -176,7 +178,7 @@ def resolve_primitive_hex(value: str, primitive: dict) -> str | None:
 
 
 def semantic_hex(tokens: dict, theme: str, name: str, profile) -> str | None:
-    """semantic[theme][name] 또는 primitive[name] 을 hex 로 해소."""
+    """Resolve semantic[theme][name] or primitive[name] to hex."""
     prim = tokens.get(profile.primitive_layer, {})
     sem = tokens.get(profile.semantic_layer, {}).get(theme, {})
     if name in sem:
@@ -189,14 +191,14 @@ def semantic_hex(tokens: dict, theme: str, name: str, profile) -> str | None:
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# Frontmatter (D계층 문서용 — 간이 파서)
+# Frontmatter (lightweight parser for D-layer documents)
 # ──────────────────────────────────────────────────────────────────────────
 
 FM_RE = re.compile(r"^---\r?\n(.*?)\r?\n---\r?\n", re.S)
 
 
 def parse_frontmatter(text: str) -> tuple[dict, int, str]:
-    """(frontmatter dict, body_offset_lines, body_text). YAML 부재 시 빈 dict."""
+    """(frontmatter dict, body_offset_lines, body_text). Empty dict if YAML is unavailable."""
     m = FM_RE.match(text)
     if not m:
         return {}, 0, text
@@ -216,12 +218,12 @@ def parse_frontmatter(text: str) -> tuple[dict, int, str]:
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# 룰 실행 컨텍스트
+# Rule execution contexts
 # ──────────────────────────────────────────────────────────────────────────
 
 @dataclass
 class TokenContext:
-    """토큰 JSON 대상 룰(DTCG·a11y·governance) 실행 컨텍스트."""
+    """Execution context for token-JSON-targeted rules (DTCG · a11y · governance)."""
     tokens: dict
     path: Path | None = None
 
@@ -246,7 +248,7 @@ class TokenContext:
 
 @dataclass
 class DocContext:
-    """D계층 마크다운(화면설계서) 대상 룰(ref_gate) 실행 컨텍스트."""
+    """Execution context for D-layer markdown (screen design doc) rules (ref_gate)."""
     doc_id: str
     text: str
     path: Path | None = None

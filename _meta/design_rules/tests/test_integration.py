@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""통합 테스트 — CLI 배선(gen_tokens·validate_design·scaffold) 스모크."""
+"""Integration tests — CLI wiring smoke tests (gen_tokens · validate_design · scaffold)."""
 from __future__ import annotations
 
 import importlib.util
@@ -28,8 +28,8 @@ def test_validate_design_tokens_valid_pass():
     buf = io.StringIO()
     with redirect_stdout(buf):
         rc = mod.main(["--tokens", str(FIXTURES / "min_valid.tokens.json")])
-    # min_valid: BLOCK 0. version 있음 → FIX 0 기대 → exit 0
-    assert rc == 0, f"min_valid 는 PASS 기대, got {rc}\n{buf.getvalue()[:500]}"
+    # min_valid: BLOCK 0. version present -> expect FIX 0 -> exit 0
+    assert rc == 0, f"min_valid should PASS, got {rc}\n{buf.getvalue()[:500]}"
 
 
 def test_validate_design_tokens_fail_block():
@@ -37,7 +37,7 @@ def test_validate_design_tokens_fail_block():
     buf = io.StringIO()
     with redirect_stdout(buf):
         rc = mod.main(["--tokens", str(FIXTURES / "fail_dtcg_bad_ref.tokens.json")])
-    assert rc == 2, f"bad_ref 는 BLOCK(exit 2) 기대, got {rc}"
+    assert rc == 2, f"bad_ref should BLOCK (exit 2), got {rc}"
 
 
 def test_validate_design_doc_fail_block():
@@ -45,7 +45,7 @@ def test_validate_design_doc_fail_block():
     buf = io.StringIO()
     with redirect_stdout(buf):
         rc = mod.main(["--doc", str(FIXTURES / "d_doc_fail.md")])
-    assert rc == 2, f"d_doc_fail 는 BLOCK 기대, got {rc}"
+    assert rc == 2, f"d_doc_fail should BLOCK, got {rc}"
 
 
 def test_validate_design_doc_pass():
@@ -53,17 +53,17 @@ def test_validate_design_doc_pass():
     buf = io.StringIO()
     with redirect_stdout(buf):
         rc = mod.main(["--doc", str(FIXTURES / "d_doc_pass.md")])
-    assert rc == 0, f"d_doc_pass 는 PASS 기대, got {rc}\n{buf.getvalue()[:500]}"
+    assert rc == 0, f"d_doc_pass should PASS, got {rc}\n{buf.getvalue()[:500]}"
 
 
 def test_gen_tokens_check_byte_identity():
-    """엔진 gen_tokens --check 가 frozen weg fixture 에 멱등."""
+    """Engine gen_tokens --check is idempotent against the frozen weg fixture."""
     mod = _load("gen_tokens.py")
     buf = io.StringIO()
     with redirect_stdout(buf):
         rc = mod.main(["--src", str(FIXTURES / "weg.tokens.json"),
                        "--out", str(FIXTURES / "weg.expected.css"), "--check"])
-    assert rc == 0, f"--check 멱등 실패, got {rc}\n{buf.getvalue()}"
+    assert rc == 0, f"--check idempotency failed, got {rc}\n{buf.getvalue()}"
 
 
 def test_scaffold_cli_stdout():

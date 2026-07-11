@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""토큰 생성기 테스트 — 바이트 동일(멱등)·HSL 산식·멀티출력."""
+"""Token generator tests — byte-identity (idempotency) · HSL formula · multi-output."""
 from __future__ import annotations
 
 import sys
@@ -17,19 +17,19 @@ FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def test_byte_identical_to_docs_tokens_css():
-    """DoD: 엔진 생성기가 docs/DESIGN/tokens.css 와 바이트 동일을 재현한다."""
+    """DoD: the engine generator reproduces docs/DESIGN/tokens.css byte-for-byte."""
     tokens = load_tokens(FIXTURES / "weg.tokens.json")
     expected = (FIXTURES / "weg.expected.css").read_text(encoding="utf-8")
     got = render(tokens, fmt="css", profile=DEFAULT_PROFILE)
-    assert got == expected, "생성 CSS 가 frozen tokens.css 와 바이트 불일치"
+    assert got == expected, "generated CSS is byte-different from the frozen tokens.css"
 
 
 def test_hex_to_hsl_known_values():
     assert hex_to_hsl("#FFFFFF") == "0 0% 100%"
     assert hex_to_hsl("#000000") == "0 0% 0%"
-    # off_white #FBF9F5 → 40 43% 97% (docs tokens.css 와 일치)
+    # off_white #FBF9F5 -> 40 43% 97% (matches docs tokens.css)
     assert hex_to_hsl("#FBF9F5") == "40 43% 97%"
-    # 3자리 단축형도 처리
+    # 3-digit shorthand should also be handled
     assert hex_to_hsl("#fff") == "0 0% 100%"
 
 
@@ -54,4 +54,4 @@ def test_unknown_format_raises():
         render(tokens, fmt="swift")
     except ValueError:
         return
-    assert False, "미지원 형식은 ValueError 여야"
+    assert False, "an unsupported format should raise ValueError"

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""DTCG 검증 룰 테스트 (D-T01~D-T06)."""
+"""DTCG validation rule tests (D-T01~D-T06)."""
 from __future__ import annotations
 
 import sys
@@ -36,8 +36,8 @@ def test_bad_ref_and_direct_hex_block():
     ctx = TokenContext.from_path(FIXTURES / "fail_dtcg_bad_ref.tokens.json")
     findings = dt.run(ctx)
     ids = _ids(findings)
-    assert "D-T04" in ids, "미해소 참조는 D-T04"
-    assert "D-T05" in ids, "직접 hex 는 D-T05"
+    assert "D-T04" in ids, "an unresolved reference should be D-T04"
+    assert "D-T05" in ids, "a direct hex value should be D-T05"
 
 
 def test_missing_description_is_fix_only():
@@ -48,7 +48,7 @@ def test_missing_description_is_fix_only():
 
 
 def test_unused_primitive_info():
-    # min_valid: 모든 primitive 가 참조됨 → D-T06 없음
+    # min_valid: every primitive is referenced -> no D-T06
     ctx = TokenContext.from_path(FIXTURES / "min_valid.tokens.json")
     findings = dt.run(ctx)
     assert "D-T06" not in _ids(findings)

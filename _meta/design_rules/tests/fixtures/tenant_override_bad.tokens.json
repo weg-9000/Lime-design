@@ -1,6 +1,6 @@
 {
   "$meta": { "name": "badco", "version": "0.1.0" },
   "primitive": {
-    "pure_orange": { "$value": "#E7C9A0", "$type": "color", "$description": "옅은 브랜드색(명암비 미달 유발)" }
+    "pure_orange": { "$value": "#E7C9A0", "$type": "color", "$description": "Pale brand color (causes insufficient contrast)" }
   }
 }

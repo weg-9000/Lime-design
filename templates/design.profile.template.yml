@@ -2,7 +2,7 @@
 #
 # Copied into your Design Hub root by /ds-init. Every domain-dependent value the
 # engine uses comes from this one file (code defaults live in
-# _meta/design_rules/profile.py — they are bound to the first "weg" instance,
+# _meta/design_rules/profile.py — they are bound to the first "lime-design" instance,
 # so a new design system SHOULD override at least `name`,
 # `text_forbidden_primitives`, and the data paths below).
 #
@@ -13,7 +13,7 @@
 name: my-design-system
 
 # ── Token generator labels (rendered into the tokens.css header) ────────────
-generator_label: "orange-ds gen_tokens"
+generator_label: "lime-design gen_tokens"
 ssot_label: "DESIGN/design-tokens.json"
 # theme_mode_default: light-first
 # dark_selector: '[data-theme="dark"]'

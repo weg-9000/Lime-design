@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""접근성 감사 룰 테스트 (D-A01~D-A04) — 박제 검증값 회귀 포함."""
+"""Accessibility audit rule tests (D-A01~D-A04) — includes frozen-value regression checks."""
 from __future__ import annotations
 
 import sys
@@ -20,7 +20,7 @@ def _ids(findings):
 
 
 def test_contrast_formula_matches_baked_values():
-    """수작업 검증값 박제: muted #706A56=5.1·info-strong #4F668D=5.5·caramel 2.3."""
+    """Frozen hand-verified values: muted #706A56=5.1 · info-strong #4F668D=5.5 · caramel 2.3."""
     assert round(contrast_ratio("#706A56", "#FBF9F5"), 1) == 5.1
     assert round(contrast_ratio("#4F668D", "#FBF9F5"), 1) == 5.5
     assert round(contrast_ratio("#DD9645", "#FBF9F5"), 1) == 2.3
@@ -28,7 +28,7 @@ def test_contrast_formula_matches_baked_values():
 
 
 def test_weg_tokens_pass_a11y():
-    """DoD: a11y 감사 통과 — weg 토큰은 텍스트 페어 전부 AA 충족."""
+    """DoD: a11y audit passes — the weg tokens meet AA on every text pair."""
     ctx = TokenContext.from_path(FIXTURES / "weg.tokens.json")
     findings = a11y.run(ctx)
     blocks = [f for f in findings if f.severity == Severity.BLOCK.value]
@@ -39,20 +39,20 @@ def test_anchors_pass_on_weg():
     ctx = TokenContext.from_path(FIXTURES / "weg.tokens.json")
     findings = a11y.run(ctx)
     a04 = [f for f in findings if f.id == "D-A04"]
-    assert a04 == [], f"앵커 회귀: {[f.found for f in a04]}"
+    assert a04 == [], f"anchor regression: {[f.found for f in a04]}"
 
 
 def test_low_contrast_text_blocks():
     ctx = TokenContext.from_path(FIXTURES / "fail_a11y.tokens.json")
     findings = a11y.run(ctx)
-    assert "D-A01" in _ids(findings), "명암 미달 텍스트는 D-A01 BLOCK"
+    assert "D-A01" in _ids(findings), "insufficient-contrast text should be D-A01 BLOCK"
 
 
 def test_forbidden_caramel_as_foreground_blocks():
     ctx = TokenContext.from_path(FIXTURES / "fail_a11y.tokens.json")
     findings = a11y.run(ctx)
     a03 = [f for f in findings if f.id == "D-A03"]
-    assert a03, "텍스트 금지색(caramel)을 -foreground 로 쓰면 D-A03 BLOCK"
+    assert a03, "using a text-forbidden color (caramel) as -foreground should be D-A03 BLOCK"
     assert all(f.severity == Severity.BLOCK.value for f in a03)
 
 

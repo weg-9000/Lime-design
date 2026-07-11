@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""디자인 시스템 검증 게이트 — CLI 마스터.
+"""Design system validation gate — CLI master.
 
-대상별로 룰을 실행해 eval.design.*.json(옵션: .md) 산출. 순수 Python(LLM/네트워크
-호출 없음). 룰 목록은 catalog SSoT(RULES.md) 참조. 도메인 의존 값은 프로파일에서.
+Runs the applicable rules per target and emits eval.design.*.json (optionally
+.md). Pure Python (no LLM/network calls). See the catalog SSoT (RULES.md) for
+the rule list. Domain-dependent values come from the profile.
 
   python scripts/validate_design.py --tokens design-tokens.json   # DTCG+a11y+governance
-  python scripts/validate_design.py --doc screen-2100.md          # D계층 참조 게이트
-  python scripts/validate_design.py --docs DESIGN_DOCS/           # 디렉토리 일괄(ref_gate)
-  python scripts/validate_design.py --tokens <json> --audit-table  # a11y 감사표 출력
-  python scripts/validate_design.py                                # 프로파일 기본 토큰 경로
+  python scripts/validate_design.py --doc screen-2100.md          # D-layer reference gate
+  python scripts/validate_design.py --docs DESIGN_DOCS/           # batch directory (ref_gate)
+  python scripts/validate_design.py --tokens <json> --audit-table  # print the a11y audit table
+  python scripts/validate_design.py                                # profile default token path
 
-Exit: 0=PASS(BLOCK0/FIX0) · 1=FIX-only · 2=BLOCK · 3=내부 오류.
+Exit: 0=PASS (BLOCK0/FIX0) | 1=FIX-only | 2=BLOCK | 3=internal error.
 """
 from __future__ import annotations
 
@@ -56,13 +57,13 @@ def _exit_code(report: dict) -> int:
 
 
 def _render_md(report: dict) -> str:
-    L = [f"# 디자인 검증 — {report['target']} ({report['kind']})", "",
+    L = [f"# Design validation — {report['target']} ({report['kind']})", "",
          f"- **status**: {report['status']}",
          f"- **BLOCK**: {report['block_count']} / **FIX**: {report['fix_count']} / "
          f"**INFO**: {report['info_count']}",
          f"- **timestamp**: {report['ts']}", ""]
     if not report["findings"]:
-        return "\n".join(L + ["_검출 항목 없음 (전 룰 PASS)_"]) + "\n"
+        return "\n".join(L + ["_No findings (all rules PASS)_"]) + "\n"
     for sev in ("BLOCK", "FIX", "INFO"):
         bucket = [f for f in report["findings"] if f["severity"] == sev]
         if not bucket:
@@ -89,24 +90,24 @@ def _emit(report: dict, fmt: str, out_dir: Path | None, stem: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="디자인 시스템 검증 게이트. 룰: _meta/design_rules/RULES.md")
-    ap.add_argument("--tokens", help="토큰 JSON 검증(DTCG·a11y·governance)")
-    ap.add_argument("--base", help="브랜드 오버라이드 base JSON — --tokens 를 base 위에 병합 후 검증"
-                                   "(테넌트 디자인 a11y/DTCG 게이트)")
-    ap.add_argument("--doc", help="단일 D계층 마크다운 검증(참조 게이트)")
-    ap.add_argument("--docs", help="디렉토리 일괄 D계층 검증(*.md, 참조 게이트)")
-    ap.add_argument("--surface", help="소비 표면 디렉토리 채택 게이트(CSS/TSX 하드코딩 색 D-S01)")
-    ap.add_argument("--audit-table", action="store_true", help="(--tokens 와) a11y 감사표 출력")
-    ap.add_argument("--out", help="결과 출력 디렉토리")
+    ap = argparse.ArgumentParser(description="Design system validation gate. Rules: _meta/design_rules/RULES.md")
+    ap.add_argument("--tokens", help="validate token JSON (DTCG, a11y, governance)")
+    ap.add_argument("--base", help="brand-override base JSON — merges --tokens on top of base before"
+                                   " validation (tenant design a11y/DTCG gate)")
+    ap.add_argument("--doc", help="validate a single D-layer markdown file (reference gate)")
+    ap.add_argument("--docs", help="batch-validate a directory of D-layer files (*.md, reference gate)")
+    ap.add_argument("--surface", help="consumer-surface adoption gate (hardcoded colors in CSS/TSX, D-S01)")
+    ap.add_argument("--audit-table", action="store_true", help="print the a11y audit table (with --tokens)")
+    ap.add_argument("--out", help="output directory for results")
     ap.add_argument("--format", choices=["json", "md", "both"], default="json")
-    ap.add_argument("--profile", help="도메인 프로파일 YAML")
+    ap.add_argument("--profile", help="domain profile YAML")
     args = ap.parse_args(argv)
 
     if args.profile:
         set_profile_from_file(args.profile)
     out_dir = Path(args.out).resolve() if args.out else None
 
-    # 기본: 인자 없으면 프로파일 기본 토큰 경로
+    # Default: fall back to the profile's default token path when no args given
     if not (args.tokens or args.doc or args.docs or args.surface):
         args.tokens = str((_ENGINE_ROOT / get_profile().data_tokens_relpath).resolve())
 
@@ -115,12 +116,12 @@ def main(argv: list[str] | None = None) -> int:
         if args.tokens:
             tp = Path(args.tokens).resolve()
             if not tp.exists():
-                print(f"[validate_design] 토큰 JSON 없음: {tp}", file=sys.stderr)
+                print(f"[validate_design] token JSON not found: {tp}", file=sys.stderr)
                 return 3
             if args.base:
                 bp = Path(args.base).resolve()
                 if not bp.exists():
-                    print(f"[validate_design] base JSON 없음: {bp}", file=sys.stderr)
+                    print(f"[validate_design] base JSON not found: {bp}", file=sys.stderr)
                     return 3
                 ctx = TokenContext.from_dict(merge_tokens(load_tokens(bp), load_tokens(tp)))
             else:
@@ -133,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.doc:
             dp = Path(args.doc).resolve()
             if not dp.exists():
-                print(f"[validate_design] 문서 없음: {dp}", file=sys.stderr)
+                print(f"[validate_design] document not found: {dp}", file=sys.stderr)
                 return 3
             report = _summarize(dp.name, "doc", run_doc_rules(DocContext.from_path(dp)))
             _emit(report, args.format, out_dir, "eval.design.refgate")
@@ -141,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.surface:
             sd = Path(args.surface).resolve()
             if not sd.exists():
-                print(f"[validate_design] 표면 디렉토리 없음: {sd}", file=sys.stderr)
+                print(f"[validate_design] surface directory not found: {sd}", file=sys.stderr)
                 return 3
             report = _summarize(sd.name, "surface", surface_findings(sd))
             report["adoption"] = adoption_metrics(sd)
@@ -150,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.docs:
             dd = Path(args.docs).resolve()
             if not dd.exists():
-                print(f"[validate_design] 디렉토리 없음: {dd}", file=sys.stderr)
+                print(f"[validate_design] directory not found: {dd}", file=sys.stderr)
                 return 3
             mds = sorted(dd.rglob("*.md"))
             agg = {"kind": "docs", "dir": str(dd), "total": len(mds), "summary": [],

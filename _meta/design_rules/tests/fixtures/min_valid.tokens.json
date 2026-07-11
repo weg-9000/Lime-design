@@ -1,10 +1,10 @@
 {
   "$meta": { "name": "min", "version": "0.1.0", "theme_mode": "light-first" },
   "primitive": {
-    "ink":    { "$value": "#120F05", "$type": "color", "$description": "텍스트" },
-    "paper":  { "$value": "#FBF9F5", "$type": "color", "$description": "배경" },
+    "ink":    { "$value": "#120F05", "$type": "color", "$description": "text" },
+    "paper":  { "$value": "#FBF9F5", "$type": "color", "$description": "background" },
     "action": { "$value": "#BA3D04", "$type": "color", "$description": "CTA" },
-    "white":  { "$value": "#FFFFFF", "$type": "color", "$description": "표면" }
+    "white":  { "$value": "#FFFFFF", "$type": "color", "$description": "surface" }
   },
   "semantic": {
     "light": {

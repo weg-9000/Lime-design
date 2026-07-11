@@ -1,6 +1,6 @@
 {
   "$meta": { "name": "acme", "version": "0.1.0" },
   "primitive": {
-    "pure_orange": { "$value": "#114488", "$type": "color", "$description": "Acme 브랜드 네이비 — primary/CTA" }
+    "pure_orange": { "$value": "#114488", "$type": "color", "$description": "Acme brand navy — primary/CTA" }
   }
 }

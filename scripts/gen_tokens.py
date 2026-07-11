@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""토큰 생성기 CLI — design-tokens.json(SSoT) → tokens.css.
+"""Token generator CLI — design-tokens.json (SSoT) -> tokens.css.
 
-방법론 P3 토큰 파이프라인의 변환 단계(엔진 정본). 데이터(JSON·CSS)는 엔진이
-보유하지 않으며 weg-9000-docs/DESIGN 에 잔류한다 — 본 CLI 는 `--src`/`--out`
-(기본: 프로파일의 sibling docs 경로)로 데이터를 가리킨다.
+The transform step of the methodology's P3 token pipeline (engine canonical
+implementation). The engine holds no data (JSON/CSS) of its own — that lives
+in the Design Hub's sibling docs repo. This CLI points at the data via
+`--src`/`--out` (default: the profile's sibling docs path).
 
-    python scripts/gen_tokens.py                       # 프로파일 기본 경로로 생성
+    python scripts/gen_tokens.py                       # generate at the profile default paths
     python scripts/gen_tokens.py --src a.json --out a.css
-    python scripts/gen_tokens.py --check                # SSoT 일치만 확인(쓰기 없음, CI)
+    python scripts/gen_tokens.py --check                # verify SSoT match only (no write, CI)
     python scripts/gen_tokens.py --profile design.profile.yml
 
-Exit: 0=성공/일치, 1=불일치(--check), 2=입력 오류.
+Exit: 0=success/match, 1=mismatch (--check), 2=input error.
 """
 from __future__ import annotations
 
@@ -37,14 +38,14 @@ def _default_out() -> Path:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="design-tokens.json → tokens.css (엔진 정본)")
-    ap.add_argument("--src", help="입력 토큰 JSON (기본: 프로파일 docs 경로)")
-    ap.add_argument("--base", help="브랜드 오버라이드 base JSON — --src 를 base 위에 깊은 병합"
-                                   "(테넌트 인스턴스화: base=공유 테마, src=테넌트 override)")
-    ap.add_argument("--out", help="출력 CSS (기본: 프로파일 docs 경로)")
-    ap.add_argument("--format", default="css", help="출력 형식(현재 css)")
-    ap.add_argument("--check", action="store_true", help="SSoT 와 일치만 확인(쓰기 없음)")
-    ap.add_argument("--profile", help="도메인 프로파일 YAML")
+    ap = argparse.ArgumentParser(description="design-tokens.json -> tokens.css (engine canonical)")
+    ap.add_argument("--src", help="input token JSON (default: profile docs path)")
+    ap.add_argument("--base", help="brand-override base JSON — deep-merges --src on top of base"
+                                   "(tenant instantiation: base=shared theme, src=tenant override)")
+    ap.add_argument("--out", help="output CSS (default: profile docs path)")
+    ap.add_argument("--format", default="css", help="output format (currently css)")
+    ap.add_argument("--check", action="store_true", help="verify SSoT match only (no write)")
+    ap.add_argument("--profile", help="domain profile YAML")
     args = ap.parse_args(argv)
 
     if args.profile:
@@ -53,27 +54,28 @@ def main(argv: list[str] | None = None) -> int:
     src = Path(args.src).resolve() if args.src else _default_src()
     out = Path(args.out).resolve() if args.out else _default_out()
     if not src.exists():
-        print(f"[gen_tokens] 입력 토큰 JSON 없음: {src}\n"
-              f"  --src 로 경로 지정(데이터는 weg-9000-docs/DESIGN 에 잔류).", file=sys.stderr)
+        print(f"[gen_tokens] input token JSON not found: {src}\n"
+              f"  Specify the path with --src (data lives in the Design Hub's docs repo).",
+              file=sys.stderr)
         return 2
 
     tokens = load_tokens(src)
     if args.base:
         base_path = Path(args.base).resolve()
         if not base_path.exists():
-            print(f"[gen_tokens] base JSON 없음: {base_path}", file=sys.stderr)
+            print(f"[gen_tokens] base JSON not found: {base_path}", file=sys.stderr)
             return 2
         tokens = merge_tokens(load_tokens(base_path), tokens)
     css = render(tokens, fmt=args.format)
     if args.check:
         cur = out.read_text(encoding="utf-8") if out.exists() else ""
         if cur != css:
-            print(f"{out.name} 가 {src.name} 과 불일치 — 재생성 필요", file=sys.stderr)
+            print(f"{out.name} does not match {src.name} — regeneration needed", file=sys.stderr)
             return 1
-        print(f"{out.name} OK (SSoT 와 일치)")
+        print(f"{out.name} OK (matches SSoT)")
         return 0
     out.write_text(css, encoding="utf-8")
-    print(f"생성: {out}")
+    print(f"Generated: {out}")
     return 0
 
 

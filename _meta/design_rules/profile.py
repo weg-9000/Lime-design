@@ -1,17 +1,20 @@
 # -*- coding: utf-8 -*-
-"""weg-9000-design 엔진 — 도메인 프로파일 (단일 출처).
+"""lime-design engine — domain profile (single source of truth).
 
-엔진은 토큰 렌더 라벨·DTCG 계층 이름·접근성 명암비 임계/페어·D계층 참조 게이트
-패턴 등 **도메인 의존 값을 코드에 하드코딩하지 않는다.** 모든 도메인 값은 이
-`DesignProfile` 한 곳에 모이고, 리포지토리 루트의 `design.profile.yml`(있으면)로
-오버라이드된다. YAML/파서 부재 시 `DEFAULT_PROFILE`(코드 기본값)을 사용한다.
+The engine **never hardcodes domain-dependent values in code** — things like
+token render labels, DTCG layer names, accessibility contrast thresholds/pairs,
+and D-layer reference gate patterns. All domain values live in this one
+`DesignProfile`, and can be overridden by `design.profile.yml` at the repo
+root (if present). When YAML/the parser is unavailable, `DEFAULT_PROFILE`
+(the code default) is used.
 
-revamp 의 `revamp.profile.yml` ↔ stage1_rules/profile.py 구도와 **동형**:
-새 디자인 시스템(다른 팔레트·테마·표면)은 `design.profile.yml` 만 고치면 된다 —
-룰 코드(.py)는 건드리지 않는다.
+**Isomorphic** with the revamp project's `revamp.profile.yml` <-> stage1_rules/profile.py
+setup: a new design system (different palette/theme/surfaces) only needs to
+edit `design.profile.yml` — the rule code (.py) is never touched.
 
-기본값(DEFAULT_PROFILE)은 첫 인스턴스인 **weg 어시 테마**(weg-9000-docs/DESIGN)에
-바인딩돼 있으며, 생성기 출력은 그 `tokens.css` 와 **바이트 동일**을 보장한다.
+The default values (DEFAULT_PROFILE) are bound to the first-instance theme,
+and the generator output is guaranteed to be **byte-identical** to that
+instance's `tokens.css`.
 """
 from __future__ import annotations
 
@@ -23,18 +26,18 @@ from typing import Any
 
 @dataclass
 class DesignProfile:
-    name: str = "weg-9000"
+    name: str = "lime-design"
 
-    # ── 토큰 생성기 (token_gen) — 헤더/SSoT 라벨 ───────────────────────
-    # docs/DESIGN/tokens.css 와 바이트 동일을 위해 기본값은 기존 gen_tokens.py 와 일치.
+    # ── Token generator (token_gen) — header/SSoT labels ───────────────
+    # Defaults match the original gen_tokens.py so DESIGN/tokens.css stays byte-identical.
     generator_label: str = "gen_tokens.py"
-    ssot_label: str = "weg-9000-docs/DESIGN"
+    ssot_label: str = "DESIGN"
     theme_mode_default: str = "light-first"
     dark_selector: str = '[data-theme="dark"]'
-    # 출력 키 접두(향후 멀티 출력 — web=CSS var, 추가 플랫폼 대비)
+    # Output key prefix (for future multi-output — web=CSS var, other platforms later)
     css_indent: str = "  "
 
-    # ── DTCG 검증 ──────────────────────────────────────────────────────
+    # ── DTCG validation ──────────────────────────────────────────────────
     dtcg_required_fields: tuple[str, ...] = ("$value", "$type")
     dtcg_recommended_fields: tuple[str, ...] = ("$description",)
     dtcg_valid_types: tuple[str, ...] = (
@@ -42,29 +45,30 @@ class DesignProfile:
         "duration", "cubicBezier", "number", "shadow", "border", "typography",
     )
     primitive_layer: str = "primitive"
-    # semantic 은 테마 분기(light/dark)를 내부에 가진다.
+    # semantic carries its own theme branching (light/dark) internally.
     semantic_layer: str = "semantic"
     semantic_themes: tuple[str, ...] = ("light", "dark")
 
-    # ── 접근성 감사 (a11y_audit, WCAG 2.2 AA) ──────────────────────────
-    a11y_text_min: float = 4.5     # 본문 텍스트
-    a11y_large_min: float = 3.0    # large(≥18.66px bold / 24px)
-    a11y_nontext_min: float = 3.0  # 비텍스트(보더·아이콘·스피너)
-    a11y_round: int = 1            # 보고 반올림 자리수
+    # ── Accessibility audit (a11y_audit, WCAG 2.2 AA) ──────────────────
+    a11y_text_min: float = 4.5     # body text
+    a11y_large_min: float = 3.0    # large (>=18.66px bold / 24px)
+    a11y_nontext_min: float = 3.0  # non-text (borders, icons, spinners)
+    a11y_round: int = 1            # rounding digits for reporting
 
-    # 명암비 페어: [foreground_token, background_token, role, min_override?]
-    # role ∈ {text, large, nontext}. min_override 생략 시 role 기본 임계 사용.
-    # token 은 semantic light 키 또는 primitive 키(둘 다 해소).
+    # Contrast pairs: [foreground_token, background_token, role, min_override?]
+    # role in {text, large, nontext}. When min_override is omitted, the role's
+    # default threshold applies. token may be a semantic light key or a
+    # primitive key (both are resolved).
     a11y_pairs: tuple[tuple[str, ...], ...] = (
-        # §5 — 색 토큰을 본문 텍스트로 쓸 때 (on --background)
+        # §5 — color tokens used as body text (on --background)
         ("foreground", "background", "text"),
         ("muted-foreground", "background", "text"),
         ("primary", "background", "text"),
         ("info-strong", "background", "text"),
         ("success", "background", "text"),
         ("danger", "background", "text"),
-        ("info", "background", "nontext"),   # slate 4.4 — 비텍스트만
-        # 면 위 전경(흰글자/charcoal on 색)
+        ("info", "background", "nontext"),   # slate 4.4 — non-text only
+        # foreground on a colored surface (white/charcoal text on color)
         ("primary-foreground", "primary", "text"),
         ("success-foreground", "success", "text"),
         ("danger-foreground", "danger", "text"),
@@ -73,13 +77,13 @@ class DesignProfile:
         ("accent-foreground", "accent", "text"),
         ("card-foreground", "card", "text"),
     )
-    # 텍스트/전경 금지 primitive(배경·칩 전용). `*-foreground` 에 쓰이면 BLOCK.
+    # primitives forbidden as text/foreground (background/chip only). BLOCK if used in `*-foreground`.
     text_forbidden_primitives: tuple[str, ...] = ("caramel_orange",)
-    # $description 에 '텍스트 금지'/'배경 전용' 표기가 있으면 자동 금지 후보로 본다.
-    text_forbidden_desc_markers: tuple[str, ...] = ("텍스트 금지", "배경 전용", "비텍스트")
+    # A $description containing "no text"/"background only" markers is treated as an auto-forbidden candidate.
+    text_forbidden_desc_markers: tuple[str, ...] = ("no text", "background only", "non-text")
 
-    # 명암비 회귀 앵커(수작업 검증값 박제) — [라벨, fg_hex, bg_hex, expected]
-    # 엔진 명암비 산식의 회귀 감시(데이터 무관, 고정 hex). 불일치 시 BLOCK.
+    # Contrast regression anchors (hand-verified, frozen values) — [label, fg_hex, bg_hex, expected]
+    # Regression watch for the engine's contrast formula (data-independent, fixed hex). BLOCK on mismatch.
     contrast_anchors: tuple[tuple[Any, ...], ...] = (
         ("foreground/charcoal", "#120F05", "#FBF9F5", 18.2),
         ("muted-foreground", "#706A56", "#FBF9F5", 5.1),
@@ -97,61 +101,71 @@ class DesignProfile:
     )
     contrast_anchor_tol: float = 0.1
 
-    # ── D계층 참조 게이트 (ref_gate) ───────────────────────────────────
-    # 화면설계서(D)는 색/사이즈 직기재 없이 DS 토큰·컴포넌트만 참조해야 한다.
-    # (revamp 의 S1-C02 수치 직기재 금지와 동형)
+    # ── D-layer reference gate (ref_gate) ───────────────────────────────
+    # Screen design docs (D) must reference DS tokens/components, never colors/sizes directly.
+    # (isomorphic with revamp's S1-C02 "no literal values" rule)
     refgate_hex_pattern: str = r"#[0-9a-fA-F]{3,8}\b"
     refgate_size_pattern: str = r"(?<![\w.])\d{1,4}(?:\.\d+)?(px|rem|em)\b"
-    # 색 이름 직기재(한글/영문) — 토큰 대신 색 이름 사용 금지(FIX)
+    # Direct color-name literals (English/Korean) — use tokens instead of color names (FIX).
+    # English entries are primary; Korean entries are kept for coverage.
     refgate_color_words: tuple[tuple[str, str], ...] = (
-        ("파란색", r"파란\s*색|파랑"),
-        ("빨간색", r"빨간\s*색|빨강"),
-        ("초록색", r"초록\s*색|녹색"),
-        ("주황색", r"주황\s*색"),
-        ("노란색", r"노란\s*색|노랑"),
-        ("회색", r"회색"),
+        ("blue", r"\bblue\b"),
+        ("red", r"\bred\b"),
+        ("green", r"\bgreen\b"),
+        ("orange", r"\borange\b"),
+        ("yellow", r"\byellow\b"),
+        ("gray", r"\bgr[ae]y\b"),
+        ("blue (ko)", r"파란\s*색|파랑"),
+        ("red (ko)", r"빨간\s*색|빨강"),
+        ("green (ko)", r"초록\s*색|녹색"),
+        ("orange (ko)", r"주황\s*색"),
+        ("yellow (ko)", r"노란\s*색|노랑"),
+        ("gray (ko)", r"회색"),
     )
-    # 토큰/컴포넌트 참조로 인정하는 패턴(adoption 신호)
+    # Patterns recognized as a token/component reference (adoption signal)
     refgate_token_ref_pattern: str = (
         r"var\(--[a-z][a-z0-9-]*\)|hsl\(var\(--[a-z][a-z0-9-]*\)|"
         r"--[a-z][a-z0-9-]*|`[A-Z][A-Za-z]+`"
     )
-    # 화이트리스트: 해당 키워드가 같은 줄에 있으면 직기재 허용(예시·금지 사례 명시)
+    # Whitelist: if any of these keywords appear on the same line, direct literals are allowed
+    # (e.g. explicit examples or "don't do this" cases).
     refgate_whitelist_keywords: tuple[str, ...] = (
-        "❌", "Don't", "금지", "하드코딩", "예시", "참조", "토큰", "$value",
+        "❌", "Don't", "forbidden", "hardcoded", "example", "reference", "token", "$value",
     )
 
-    # ── 거버넌스 (governance) ──────────────────────────────────────────
+    # ── Governance ───────────────────────────────────────────────────────
     semver_meta_key: str = "version"     # $meta.version
     changelog_filename: str = "CHANGELOG.md"
 
-    # ── 경로 (데이터 위치 — 코드 하드코딩 금지) ────────────────────────
-    # 엔진은 데이터를 보유하지 않는다. 데이터(토큰 JSON·tokens.css·DESIGN.md)는
-    # weg-9000-docs/DESIGN 에 잔류. 기본 경로는 sibling 레포 가정(없으면 CLI --src).
-    data_tokens_relpath: str = "../weg-9000-docs/DESIGN/design-tokens.json"
-    data_css_relpath: str = "../weg-9000-docs/DESIGN/tokens.css"
-    data_design_md_relpath: str = "../weg-9000-docs/DESIGN/DESIGN.md"
+    # ── Paths (data location — never hardcode in code) ──────────────────
+    # The engine holds no data of its own. Data (token JSON, tokens.css, DESIGN.md) lives
+    # under DESIGN/. These defaults assume a same-repo DESIGN folder (override with CLI --src
+    # if the data lives elsewhere, e.g. a sibling repo).
+    data_tokens_relpath: str = "DESIGN/design-tokens.json"
+    data_css_relpath: str = "DESIGN/tokens.css"
+    data_design_md_relpath: str = "DESIGN/DESIGN.md"
 
 
 DEFAULT_PROFILE = DesignProfile()
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# YAML 오버라이드 로딩 (revamp.profile 와 동일 관례)
+# YAML override loading (same convention as revamp.profile)
 # ──────────────────────────────────────────────────────────────────────────
 
 def _coerce(value: Any) -> Any:
-    """YAML 의 list → tuple (내부 list 도 재귀적으로 tuple)."""
+    """YAML list -> tuple (nested lists are coerced recursively too)."""
     if isinstance(value, list):
         return tuple(_coerce(v) for v in value)
     return value
 
 
 def load_profile(path: str | os.PathLike | None = None) -> DesignProfile:
-    """`design.profile.yml` 을 읽어 DEFAULT_PROFILE 에 오버레이한다.
+    """Read `design.profile.yml` and overlay it onto DEFAULT_PROFILE.
 
-    path 미지정 시: env `DESIGN_PROFILE` → 엔진 루트 `design.profile.yml` 순 탐색.
-    YAML/파서 부재 시 DEFAULT_PROFILE 반환(엔진은 코드 기본값으로 항상 동작).
+    When path is not given: looks up env `DESIGN_PROFILE`, then the engine root's
+    `design.profile.yml`, in that order. If YAML/the parser is unavailable, returns
+    DEFAULT_PROFILE (the engine always works with the code defaults).
     """
     p = path or os.environ.get("DESIGN_PROFILE") or _default_profile_path()
     if not p:
@@ -175,16 +189,16 @@ def load_profile(path: str | os.PathLike | None = None) -> DesignProfile:
 
 
 def _default_profile_path() -> str | None:
-    """엔진 루트의 design.profile.yml 경로(존재 여부 무관 — 경로만).
+    """Path to the engine root's design.profile.yml (regardless of existence — path only).
 
-    profile.py: <root>/_meta/design_rules/profile.py → root = parents[2]
+    profile.py: <root>/_meta/design_rules/profile.py -> root = parents[2]
     """
     root = Path(__file__).resolve().parents[2]
     return str(root / "design.profile.yml")
 
 
 # ──────────────────────────────────────────────────────────────────────────
-# 활성 프로파일 (전역) — 런타임 교체 가능
+# Active profile (global) — swappable at runtime
 # ──────────────────────────────────────────────────────────────────────────
 
 _ACTIVE: DesignProfile | None = None
